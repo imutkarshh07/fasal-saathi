@@ -115,16 +115,63 @@ function bandBadge(band) {
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
+// Half-circle dial: arc length 157.08 = pi * r(50). --off is the unfilled part.
+function gaugeSvg(score, cls) {
+  const off = (157.08 * (1 - score / 100)).toFixed(1);
+  return `<svg class="gauge" viewBox="0 0 120 70" role="img" aria-label="${score}/100">
+    <path class="track" d="M10 60A50 50 0 0 1 110 60"/>
+    <path class="fill ${cls}" style="--off:${off}" d="M10 60A50 50 0 0 1 110 60"/>
+    <text x="60" y="56" font-size="26">${score}</text></svg>`;
+}
+
+// 30-day rainfall as a filled sparkline.
+function sparkSvg(series) {
+  if (!series || series.length < 2) return "";
+  const max = Math.max(...series, 1);
+  const pts = series.map((v, i) => `${(i / (series.length - 1) * 200).toFixed(1)},${(38 - v / max * 34).toFixed(1)}`);
+  return `<svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+    <polygon class="spark-fill" points="0,40 ${pts.join(" ")} 200,40"/>
+    <polyline class="spark-line" points="${pts.join(" ")}"/></svg>`;
+}
+
 function renderEnv(env) {
-  const drought = env.drought.note ? `<div class="alert">${icon("alert",16)} ${env.drought.note}</div>` : "";
+  const w = env.weather;
+  const cls = env.floodBand === "High" ? "high" : env.floodBand === "Medium" ? "med" : "low";
+  const score = Math.round(env.floodScore * 100);
+  const elev = env.elevationM;
+  const elevPct = elev == null ? 50 : Math.max(4, Math.min(96, elev / 120 * 100));
+  const drought = env.drought.note ? `<div class="alert">${icon("alert",18)} <span>${env.drought.note}</span></div>` : "";
+  const heavy = w.heavyRainDaysNext7 ? ` ${icon("bolt",13)} ${w.heavyRainDaysNext7}` : "";
   $("envResult").innerHTML = `
-    <div class="kv">
-      <b>${t("floodRisk")}</b><span>${bandBadge(env.floodBand)} <span class="src">${env.floodClassLabel}</span></span>
-      <b>${t("elevation")}</b><span>${env.elevationM != null ? env.elevationM + " m" : "n/a"}</span>
-      <b>${t("nearestRiver")}</b><span>${env.river.name} (~${env.river.km} km)</span>
-      <b>${t("rain30")}</b><span>${env.weather.past30RainMm} mm</span>
-      <b>${t("rain7")}</b><span>${env.weather.next7RainMm} mm${env.weather.heavyRainDaysNext7 ? " " + icon("bolt",12) + env.weather.heavyRainDaysNext7 : ""}</span>
-      <b>${t("temp")}</b><span>${env.weather.tMin}-${env.weather.tMax}°C</span>
+    <div class="env-grid">
+      <div class="tile gauge-tile">
+        <div class="tile-h">${icon("waves",15)} ${t("floodRisk")}</div>
+        ${gaugeSvg(score, cls)}
+        <div class="gauge-center">${bandBadge(env.floodBand)}<div class="sub">${env.floodClassLabel}</div></div>
+      </div>
+      <div class="tile">
+        <div class="tile-h">${icon("mountain",15)} ${t("elevation")}</div>
+        <div class="big-num">${elev != null ? elev : "n/a"} <small>m</small></div>
+        <div class="elev-bar"><span class="elev-dot" style="left:${elevPct}%"></span></div>
+        <div class="elev-ends"><span>${t("elevScale")}</span><span>${t("elevScaleHi")}</span></div>
+      </div>
+      <div class="tile">
+        <div class="tile-h">${icon("pin",15)} ${t("nearestRiver")}</div>
+        <div class="big-num" style="font-size:1.25rem">${env.river.name}</div>
+        <div class="sub">~${env.river.km} km</div>
+      </div>
+      <div class="tile">
+        <div class="tile-h">${icon("thermo",15)} ${t("temp")}</div>
+        <div class="big-num">${w.tMin}-${w.tMax}<small>°C</small></div>
+      </div>
+      <div class="tile wide">
+        <div class="tile-h">${icon("drop",15)} ${t("rainTrend")}</div>
+        ${sparkSvg(w.rainSeries)}
+        <div class="rain-nums">
+          <div><div class="big-num">${w.past30RainMm} <small>mm</small></div><div class="sub">${t("rain30")}</div></div>
+          <div><div class="big-num">${w.next7RainMm} <small>mm</small>${heavy}</div><div class="sub">${t("rain7")}</div></div>
+        </div>
+      </div>
     </div>
     ${drought}
     <p class="src">Live: Open-Meteo. Flood history: BSDMA. Rivers: OSM (simplified).</p>`;
@@ -153,9 +200,11 @@ function renderPlan(out, fromCache) {
   const badge = demo ? `<span class="badge demo">${t("demoData")}</span>` : "";
   const cacheNote = fromCache ? `<p class="muted">${t("cachedPlan")}</p>` : "";
   const tolWord = tol => LANG === "hi" ? { high: "ज़्यादा", medium: "मध्यम", low: "कम" }[tol] || tol : tol;
-  const crops = plan.ranked_crops.map(c => `
+  const crops = plan.ranked_crops.map((c, n) => `
     <div class="crop-card">
-      <h3>${c.name} <span class="score">${c.score}/100</span></h3>
+      <span class="rank">${n + 1}</span>
+      <h3>${c.name}</h3>
+      <div class="score-row"><div class="score-bar"><i style="width:${c.score}%"></i></div><span class="score-num">${c.score}/100</span></div>
       <div><span class="badge ${c.flood_tolerance === "high" ? "low" : c.flood_tolerance === "medium" ? "med" : "high"}">${icon("waves",14)} ${t("floodTol")}: ${tolWord(c.flood_tolerance)}</span></div>
       <p>${c.why}</p>
       <p class="muted">${t("riskWord")}: ${c.risk}</p>
@@ -164,14 +213,14 @@ function renderPlan(out, fromCache) {
   const avoid = plan.avoid.map(a => `
     <div class="crop-card avoid-card"><h3>${icon("ban",16)} ${a.name}</h3><p>${a.reason}</p></div>`).join("");
   const cal = plan.calendar.map(c => `
-    <div class="calendar-row"><span class="win">${c.window}</span><span><b>${c.task}.</b> ${c.details}</span></div>`).join("");
-  const alerts = (plan.alerts || []).map(a => `<div class="alert">${icon("alert",16)} ${a}</div>`).join("");
+    <li><span class="tl-win">${c.window}</span><p class="tl-task">${c.task}</p><p class="tl-det">${c.details}</p></li>`).join("");
+  const alerts = (plan.alerts || []).map(a => `<div class="alert">${icon("alert",18)} <span>${a}</span></div>`).join("");
   $("planResult").innerHTML = `
     ${cacheNote}
-    <h3>${t("recoCrops")} ${badge}</h3>${crops}
-    <h3>${t("avoid")}</h3>${avoid}
-    <h3>${t("calendar")}</h3>${cal}
-    ${alerts ? `<h3>${t("alerts")}</h3>` + alerts : ""}`;
+    <h3 class="plan-h">${t("recoCrops")} ${badge}</h3>${crops}
+    <h3 class="plan-h">${t("avoid")}</h3>${avoid}
+    <h3 class="plan-h">${t("calendar")}</h3><ul class="timeline">${cal}</ul>
+    ${alerts ? `<h3 class="plan-h">${t("alerts")}</h3>` + alerts : ""}`;
   $("planResult").classList.remove("hidden");
 }
 

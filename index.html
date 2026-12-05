@@ -3,33 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1f4d">
 <title>Fasal Saathi - फसल साथी</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<header>
-  <h1><i data-ic="wheat" data-sz="26"></i> फसल साथी</h1>
-  <p class="tagline" data-i18n="tagline"></p>
-  <div class="hdr-btns">
-    <button id="langBtn" class="ghost">EN</button>
-    <button id="settingsBtn" class="ghost" aria-label="Settings"><i data-ic="gear" data-sz="18"></i></button>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div class="brand"><i data-ic="wheat" data-sz="24"></i> फसल साथी</div>
+      <div class="hdr-btns">
+        <button id="langBtn" class="ghost" aria-label="Language">EN</button>
+        <button id="settingsBtn" class="ghost" aria-label="Settings"><i data-ic="gear" data-sz="18"></i></button>
+      </div>
+    </div>
+    <h1 data-i18n="heroTitle"></h1>
+    <p class="hero-sub" data-i18n="heroSub"></p>
+    <a href="#stepProfile" class="cta"><span data-i18n="start"></span> <i data-ic="arrow" data-sz="18"></i></a>
+    <ul class="chips">
+      <li><i data-ic="pin" data-sz="14"></i> <span data-i18n="chip1"></span></li>
+      <li><i data-ic="weather" data-sz="14"></i> <span data-i18n="chip2"></span></li>
+      <li><i data-ic="waves" data-sz="14"></i> <span data-i18n="chip3"></span></li>
+    </ul>
   </div>
+  <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30c240 40 480 40 720 10s480-40 720-10v30H0z"/>
+  </svg>
 </header>
 
-<div id="settingsPanel" class="panel hidden">
-  <h2 data-i18n="settingsTitle"></h2>
+<div id="settingsPanel" class="panel settings hidden">
+  <h2><span data-i18n="settingsTitle"></span></h2>
   <p class="muted" data-i18n="settingsNote"></p>
   <input id="apiKeyInput" type="password" data-i18n-ph="apiKeyPh" autocomplete="off">
   <div class="row">
     <button id="saveKeyBtn" data-i18n="saveKey"></button>
-    <button id="clearKeyBtn" class="ghost" data-i18n="clearKey"></button>
+    <button id="clearKeyBtn" class="outline" data-i18n="clearKey"></button>
   </div>
   <p id="keyStatus" class="muted"></p>
 </div>
 
 <main>
   <section class="panel" id="stepProfile">
-    <h2><i data-ic="farmer" data-sz="20"></i> <span data-i18n="step1"></span></h2>
+    <h2><span class="num">1</span><span data-i18n="step1"></span><span class="h-ic"><i data-ic="farmer" data-sz="22"></i></span></h2>
     <div class="grid">
       <label><span data-i18n="district"></span>
         <select id="district"></select>
@@ -66,7 +81,7 @@
   </section>
 
   <section class="panel" id="stepSoil">
-    <h2><i data-ic="flask" data-sz="20"></i> <span data-i18n="step2"></span></h2>
+    <h2><span class="num">2</span><span data-i18n="step2"></span><span class="h-ic"><i data-ic="flask" data-sz="22"></i></span></h2>
     <p class="muted" data-i18n="soilNote"></p>
     <input type="file" id="soilFile" accept="image/*">
     <p id="soilStatus" class="muted"></p>
@@ -86,14 +101,14 @@
   </section>
 
   <section class="panel" id="stepEnv">
-    <h2><i data-ic="weather" data-sz="20"></i> <span data-i18n="step3"></span></h2>
+    <h2><span class="num">3</span><span data-i18n="step3"></span><span class="h-ic"><i data-ic="weather" data-sz="22"></i></span></h2>
     <button id="analyzeBtn" class="big"><i data-ic="pin" data-sz="20"></i> <span data-i18n="analyze"></span></button>
     <div id="envResult" class="hidden"></div>
   </section>
 
   <section class="panel" id="stepPlan">
-    <h2><i data-ic="sprout" data-sz="20"></i> <span data-i18n="step4"></span></h2>
-    <button id="planBtn" class="big" disabled><i data-ic="check" data-sz="20"></i> <span data-i18n="genPlan"></span></button>
+    <h2><span class="num">4</span><span data-i18n="step4"></span><span class="h-ic"><i data-ic="sprout" data-sz="22"></i></span></h2>
+    <button id="planBtn" class="big accent" disabled><i data-ic="check" data-sz="20"></i> <span data-i18n="genPlan"></span></button>
     <span id="planStatus" class="muted"></span>
     <div id="planResult" class="hidden"></div>
   </section>
@@ -103,12 +118,12 @@
   <p>PromptWars x Quad Patna (AgriTech Bihar). Data: Open-Meteo, BSDMA, ICAR/IRRI/KVK advisories. यह सिर्फ सलाह है - बड़े फैसले से पहले KVK से पूछें।</p>
 </footer>
 
-<script src="js/icons.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/data.js"></script>
-<script src="js/precomputed.js"></script>
-<script src="js/env.js"></script>
-<script src="js/gemini.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/icons.js?v=6"></script>
+<script src="js/i18n.js?v=6"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/precomputed.js?v=6"></script>
+<script src="js/env.js?v=6"></script>
+<script src="js/gemini.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@ async function fetchWeather(lat, lon) {
     past30RainMm: Math.round(pastRain),
     next7RainMm: Math.round(nextRain7),
     heavyRainDaysNext7: heavyDays7,
+    rainSeries: d.precipitation_sum.slice(0, 30).map(x => x || 0),
     tMax: Math.round(Math.max(...d.temperature_2m_max.slice(30, 37))),
     tMin: Math.round(Math.min(...d.temperature_2m_min.slice(30, 37))),
     daily: d,
@@ -102,7 +103,7 @@ async function analyzeEnvironment(districtName) {
   return {
     district: d.name, lat: d.lat, lon: d.lon,
     elevationM: elevation, river,
-    weather: { past30RainMm: wx.past30RainMm, next7RainMm: wx.next7RainMm, heavyRainDaysNext7: wx.heavyRainDaysNext7, tMax: wx.tMax, tMin: wx.tMin },
+    weather: { past30RainMm: wx.past30RainMm, next7RainMm: wx.next7RainMm, heavyRainDaysNext7: wx.heavyRainDaysNext7, rainSeries: wx.rainSeries, tMax: wx.tMax, tMin: wx.tMin },
     floodScore: Math.round(score * 100) / 100, floodBand: band,
     floodClassLabel: d.flood === 2 ? "Extremely flood-prone (BSDMA)" : d.flood === 1 ? "Flood-prone (BSDMA)" : "Not classified flood-prone (BSDMA)",
     drought: droughtSignal(wx, month),
