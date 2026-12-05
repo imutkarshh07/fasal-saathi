@@ -51,9 +51,18 @@ The API accepts POST only, from allowed origins only (GitHub Pages, the Render U
 ## Tests
 
 ```bash
-npm install   # jsdom only
-npm test      # loads the app, runs a live environment analysis, renders a plan
+npm test             # unit tests, no install needed (Node 18+, built-in test runner)
+npm install          # only for the live smoke test (jsdom)
+npm run test:smoke   # loads the app in jsdom, runs a live Open-Meteo analysis, renders a plan
 ```
+
+## Running tests
+
+`npm test` runs `test/*.test.js` with Node's built-in runner and needs no dependencies or network:
+
+- `flood.test.js`: flood-risk score parts (elevation, river distance, flood history, rain), drought signal, and the weighted total and High/Medium/Low band (with a stubbed Open-Meteo).
+- `plan.test.js`: district data, demo-plan matching by district and season, language strings.
+- `server.test.js`: `/health`, the `/api/gemini` origin check (missing, foreign and look-alike origins get 403), method and body validation, and static file whitelisting.
 
 ## Project structure
 
