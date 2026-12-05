@@ -1,0 +1,13 @@
+# Fasal Saathi (फसल साथी)
+
+> Free Hindi/English web app for Bihar farmers. Pick a district, add a soil card, get live weather, flood and soil data, and receive an AI-generated crop plan.
+
+- Live app: https://fasal-saathi-eight.vercel.app/
+- Source code: https://github.com/imutkarshh07/fasal-saathi
+- Sitemap: https://fasal-saathi-eight.vercel.app/sitemap.xml
+
+## How it works
+1. Choose a Bihar district (38 covered) and farmer profile.
+2. Enter soil card details.
+3. App fetches live environment data (weather, flood risk).
+4. Gemini-backed plan suggests crops and timing.
