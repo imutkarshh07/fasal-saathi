@@ -2,7 +2,7 @@
 // The API key is entered by the user in Settings and stored only in localStorage.
 // Without a key the app runs on precomputed demo outputs (see js/precomputed.js).
 
-const GEMINI_MODEL = "gemini-3.8-flash";
+const GEMINI_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"];
 const LS_KEY = "fs_gemini_key";
 
 function getApiKey() { return localStorage.getItem(LS_KEY) || ""; }
@@ -14,16 +14,21 @@ async function geminiCall(key, parts, responseSchema) {
     generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
   };
   if (responseSchema) body.generationConfig.responseSchema = responseSchema;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) {
-    const t = await r.text();
-    throw new Error(`Gemini ${r.status}: ${t.slice(0, 300)}`);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/MODEL:generateContent?key=${encodeURIComponent(key)}`;
+  let lastErr = null;
+  for (const m of GEMINI_MODELS) {
+    const r = await fetch(url.replace("MODEL", m), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.ok) {
+      const j = await r.json();
+      const txt = j.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt) return JSON.parse(txt);
+      lastErr = new Error("Gemini returned no text");
+      continue;
+    }
+    lastErr = new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    if (![404, 429, 500, 503].includes(r.status)) throw lastErr; // auth etc: don't retry other models
   }
-  const j = await r.json();
-  const txt = j.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!txt) throw new Error("Gemini returned no text");
-  return JSON.parse(txt);
+  throw lastErr;
 }
 
 const SOIL_SCHEMA = {

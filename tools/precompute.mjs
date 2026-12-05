@@ -13,7 +13,20 @@ const sandbox = {};
 new Function("S", dataSrc.replace(/const /g, "S.") + "")(sandbox);
 const { SAMPLE_PROFILES, ADVISORY_NOTES, DISTRICTS } = sandbox;
 
-const MODEL = "gemini-3.8-flash";
+const MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"];
+async function callGemini(body) {
+  let last = null;
+  for (const m of MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (r.ok) return r.json();
+    last = new Error(m + " " + r.status + " " + (await r.text()).slice(0, 200));
+    if (![404, 429, 500, 503].includes(r.status)) throw last;
+    console.error("retry", m, r.status);
+  }
+  throw last;
+}
 const PLAN_SYSTEM = `You are an agronomy advisor for smallholder farmers in Bihar, India.
 Rules:
 - Use ONLY the provided advisory notes for fertiliser doses, variety names and disease/pest remedies. If something is not covered by the notes, say so in the "why"/"details" text instead of inventing numbers.
@@ -23,6 +36,24 @@ Rules:
 - Calendar: 5-8 entries with realistic month windows for Bihar.
 - Alerts: practical warnings from the weather/flood/drought data (empty array if none).
 - score is 0-100. flood_tolerance is "high", "medium" or "low". source_id must be the id of the advisory note you relied on most, or omit if none.`;
+
+const PLAN_SCHEMA = {
+  type: "object",
+  properties: {
+    ranked_crops: { type: "array", items: { type: "object", properties: {
+      name: { type: "string" }, score: { type: "number" }, flood_tolerance: { type: "string" },
+      why: { type: "string" }, risk: { type: "string" }, source_id: { type: "string" },
+    }, required: ["name", "score", "flood_tolerance", "why", "risk"] } },
+    avoid: { type: "array", items: { type: "object", properties: {
+      name: { type: "string" }, reason: { type: "string" },
+    }, required: ["name", "reason"] } },
+    calendar: { type: "array", items: { type: "object", properties: {
+      window: { type: "string" }, task: { type: "string" }, details: { type: "string" },
+    }, required: ["window", "task", "details"] } },
+    alerts: { type: "array", items: { type: "string" } },
+  },
+  required: ["ranked_crops", "avoid", "calendar", "alerts"],
+};
 
 async function weatherBlock(lat, lon) {
   const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=10&past_days=30`);
@@ -54,13 +85,9 @@ for (const sp of SAMPLE_PROFILES) {
   };
   const body = {
     contents: [{ role: "user", parts: [{ text: PLAN_SYSTEM + "\n\nINPUT (JSON):\n" + JSON.stringify(context, null, 1) }] }],
-    generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
+    generationConfig: { temperature: 0.3, responseMimeType: "application/json", responseSchema: PLAN_SCHEMA },
   };
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-  });
-  if (!r.ok) { console.error(sp.id, await r.text()); process.exit(1); }
-  const j = await r.json();
+  const j = await callGemini(body);
   const plan = JSON.parse(j.candidates[0].content.parts[0].text);
   out[sp.id] = { label: sp.label, plan };
   console.log("ok", sp.id, "- crops:", plan.ranked_crops.map(c => c.name).join(", "));
