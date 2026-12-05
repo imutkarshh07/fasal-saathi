@@ -66,6 +66,7 @@ async function callGemini(input) {
   if (input.responseSchema) generationConfig.responseSchema = input.responseSchema;
   const body = JSON.stringify({ contents: [{ role: "user", parts: input.parts }], generationConfig });
   let lastStatus = 502;
+  let lastMessage = "";
   for (const model of MODELS) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body });
@@ -76,6 +77,8 @@ async function callGemini(input) {
       continue;
     }
     lastStatus = r.status;
+    lastMessage = ((await r.json().catch(() => ({}))).error?.message || "").slice(0, 120);
+    console.error(`gemini ${model} -> ${lastStatus} ${lastMessage}`);
     if (![404, 429, 500, 503].includes(r.status)) break; // auth or bad request: other models fail the same way
   }
   return { error: `model unavailable (${lastStatus})` };
