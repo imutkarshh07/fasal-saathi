@@ -2,7 +2,7 @@
 
 PromptWars x Quad Patna hackathon - AgriTech Bihar track. Solo build.
 
-**Live demo:** https://imutkarshh07.github.io/fasal-saathi/
+**Live demo:** https://fasal-saathi-eight.vercel.app/ (mirror: https://imutkarshh07.github.io/fasal-saathi/)
 
 **The problem.** Bihar's smallholders farm some of India's most flood-exposed land (BSDMA: 28 of 38 districts are flood-prone, 15 extremely so) while the south faces drought. Generic crop advice ignores all of this. A farmer in Darbhanga and a farmer in Gaya get the same answer today.
 
