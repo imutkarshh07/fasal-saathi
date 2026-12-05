@@ -1,0 +1,15 @@
+{
+  "name": "fasal-saathi",
+  "version": "1.0.0",
+  "description": "PromptWars x Quad Patna hackathon - AgriTech Bihar track.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
