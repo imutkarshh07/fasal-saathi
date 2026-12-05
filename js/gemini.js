@@ -1,9 +1,9 @@
 // Gemini integration: Soil Health Card vision extraction + grounded crop plan.
-// Calls go through the proxy in PROXY_URL (js/config.js), which holds the API key.
-// With no proxy configured, or if it is unreachable, the plan falls back to precomputed demo output.
+// Calls go through the serverless proxy in PROXY_URL (js/config.js), which holds the API key.
+// With no proxy deployed, or if it is unreachable, the plan falls back to precomputed demo output.
 
 async function geminiCall(parts, responseSchema) {
-  if (!PROXY_URL) throw new Error("AI proxy not configured");
+  if (!PROXY_URL) throw new Error("AI proxy disabled");
   const r = await fetch(PROXY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
