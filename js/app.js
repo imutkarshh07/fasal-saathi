@@ -15,6 +15,7 @@ function applyLang() {
   if (cached) { try { renderPlan(JSON.parse(cached), true); } catch (e) {} }
 }
 
+// Entry point: fill the district dropdown, wire the buttons, paint strings and icons, wake the AI server.
 function init() {
   const sel = $("district");
   DISTRICTS.forEach(d => {
@@ -47,6 +48,7 @@ function renderAiState() {
   $("aiState").textContent = key ? t(key) : "";
 }
 
+// Step 1 inputs: district, block, land type, irrigation, season, area.
 function readProfile() {
   return {
     district: $("district").value,
@@ -58,6 +60,7 @@ function readProfile() {
   };
 }
 
+// Step 2 inputs: Soil Health Card values; returns null when the farmer gave nothing.
 function readSoil() {
   const s = {
     ph: parseFloat($("ph").value) || undefined,
@@ -77,6 +80,7 @@ function setSoil(s) {
   if (s.oc != null) $("oc").value = s.oc;
 }
 
+// Gemini vision: read pH / N / P / K / OC off a Soil Health Card photo and prefill the form.
 async function onSoilFile(ev) {
   const f = ev.target.files[0];
   if (!f) return;
@@ -101,6 +105,7 @@ function fileToBase64(f) {
   });
 }
 
+// Step 3: fetch live weather + elevation, compute the flood-risk score, render the tiles.
 async function onAnalyze() {
   const p = readProfile();
   $("analyzeBtn").disabled = true;
@@ -141,6 +146,7 @@ function sparkSvg(series) {
     <polyline class="spark-line" points="${pts.join(" ")}"/></svg>`;
 }
 
+// Render the environment tiles: flood gauge, elevation, nearest river, temperature, rain sparkline.
 function renderEnv(env) {
   const w = env.weather;
   const cls = env.floodBand === "High" ? "high" : env.floodBand === "Medium" ? "med" : "low";
@@ -184,6 +190,7 @@ function renderEnv(env) {
     <p class="src">Live: Open-Meteo. Flood history: BSDMA. Rivers: OSM (simplified).</p>`;
 }
 
+// Step 4: one constrained Gemini call -> ranked crops + calendar; cached in localStorage for offline use.
 async function onPlan() {
   const profile = readProfile();
   const soil = readSoil();
@@ -202,6 +209,7 @@ async function onPlan() {
   $("planBtn").disabled = false;
 }
 
+// Render the plan: ranked crop cards, avoid list, month-wise calendar timeline and alert banners.
 function renderPlan(out, fromCache) {
   const { plan, demo, demoLabel } = out;
   const badge = demo ? `<span class="badge demo">${t("demoData")}</span>` : "";

@@ -9,14 +9,20 @@
 <meta name="keywords" content="Bihar, crop advisor, flood risk, kharif, rabi, farmers, Hindi, agritech, Open-Meteo, BSDMA">
 <meta name="author" content="Utkarsh Mishra">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://imutkarshh07.github.io/fasal-saathi/">
+<meta name="geo.region" content="IN-BR">
+<meta name="geo.placename" content="Bihar, India">
+<!-- Canonical home is the Vercel deployment below; the GitHub Pages copy is only a mirror. -->
+<link rel="canonical" href="https://fasal-saathi-eight.vercel.app/">
+<link rel="alternate" hreflang="hi" href="https://fasal-saathi-eight.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://fasal-saathi-eight.vercel.app/">
+<link rel="alternate" hreflang="x-default" href="https://fasal-saathi-eight.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f4d'/%3E%3Cpath d='M16 26V12m0 0c-3 0-5-2.4-5-5.4 3 0 5 2.4 5 5.4zm0 0c3 0 5-2.4 5-5.4-3 0-5 2.4-5 5.4zm0 8c-3 0-5-2.4-5-5.4 3 0 5 2.4 5 5.4zm0 0c3 0 5-2.4 5-5.4-3 0-5 2.4-5 5.4z' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fasal Saathi">
 <meta property="og:title" content="Fasal Saathi - Flood-aware crop advisor for Bihar">
 <meta property="og:description" content="Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.">
-<meta property="og:url" content="https://imutkarshh07.github.io/fasal-saathi/">
-<meta property="og:image" content="https://imutkarshh07.github.io/fasal-saathi/og.png">
+<meta property="og:url" content="https://fasal-saathi-eight.vercel.app/">
+<meta property="og:image" content="https://fasal-saathi-eight.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="hi_IN">
@@ -24,14 +30,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fasal Saathi - Flood-aware crop advisor for Bihar">
 <meta name="twitter:description" content="Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.">
-<meta name="twitter:image" content="https://imutkarshh07.github.io/fasal-saathi/og.png">
+<meta name="twitter:image" content="https://fasal-saathi-eight.vercel.app/og.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Fasal Saathi",
   "alternateName": "फसल साथी",
-  "url": "https://imutkarshh07.github.io/fasal-saathi/",
+  "url": "https://fasal-saathi-eight.vercel.app/",
   "description": "Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.",
   "applicationCategory": "AgricultureApplication",
   "operatingSystem": "Any (web browser)",
@@ -51,9 +57,11 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
+<!-- Single-page flow: hero -> 4 steps (farmer profile -> soil card -> live environment -> crop plan) -> About.
+     All visible strings come from js/i18n.js (Hindi first, English toggle). -->
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-top">
@@ -77,6 +85,7 @@
 </header>
 
 <main>
+  <!-- Step 1: who and where - district drives every downstream data fetch. -->
   <section class="panel" id="stepProfile" aria-labelledby="h-profile">
     <h2 id="h-profile"><span class="num">1</span><span data-i18n="step1"></span><span class="h-ic"><i data-ic="farmer" data-sz="22"></i></span></h2>
     <div class="grid">
@@ -114,6 +123,7 @@
     </div>
   </section>
 
+  <!-- Step 2 (optional): Soil Health Card photo is read by Gemini vision; manual entry is the fallback. -->
   <section class="panel" id="stepSoil">
     <h2><span class="num">2</span><span data-i18n="step2"></span><span class="h-ic"><i data-ic="flask" data-sz="22"></i></span></h2>
     <p class="muted" data-i18n="soilNote"></p>
@@ -134,12 +144,14 @@
     </div>
   </section>
 
+  <!-- Step 3: live Open-Meteo weather + elevation + river distance + BSDMA class -> flood-risk score. -->
   <section class="panel" id="stepEnv">
     <h2><span class="num">3</span><span data-i18n="step3"></span><span class="h-ic"><i data-ic="weather" data-sz="22"></i></span></h2>
     <button id="analyzeBtn" class="big"><i data-ic="pin" data-sz="20"></i> <span data-i18n="analyze"></span></button>
     <div id="envResult" class="hidden" aria-live="polite"></div>
   </section>
 
+  <!-- Step 4: one constrained Gemini call -> ranked crops, avoid list, month-wise calendar (cached offline). -->
   <section class="panel" id="stepPlan">
     <h2><span class="num">4</span><span data-i18n="step4"></span><span class="h-ic"><i data-ic="sprout" data-sz="22"></i></span></h2>
     <button id="planBtn" class="big accent" disabled><i data-ic="check" data-sz="20"></i> <span data-i18n="genPlan"></span></button>
@@ -166,13 +178,13 @@
 </footer>
 
 <noscript><p class="panel" lang="en">Fasal Saathi needs JavaScript to fetch live weather and build a crop plan. Please enable it, or read the About section above.</p></noscript>
-<script src="js/config.js?v=11"></script>
-<script src="js/icons.js?v=11"></script>
-<script src="js/i18n.js?v=11"></script>
-<script src="js/data.js?v=11"></script>
-<script src="js/precomputed.js?v=11"></script>
-<script src="js/env.js?v=11"></script>
-<script src="js/gemini.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/icons.js?v=12"></script>
+<script src="js/i18n.js?v=12"></script>
+<script src="js/data.js?v=12"></script>
+<script src="js/precomputed.js?v=12"></script>
+<script src="js/env.js?v=12"></script>
+<script src="js/gemini.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

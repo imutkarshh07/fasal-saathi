@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://imutkarshh07.github.io/fasal-saathi/sitemap.xml
+# Canonical sitemap lives on the Vercel deployment (the main live URL).
+Sitemap: https://fasal-saathi-eight.vercel.app/sitemap.xml
