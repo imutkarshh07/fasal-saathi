@@ -1,18 +1,21 @@
-/* Fasal Saathi - warm green + soil brown palette, high contrast, low-end friendly */
+/* Fasal Saathi - deep blue + saffron palette, high contrast, low-end friendly */
 :root {
-  --green: #2e7d32;
-  --green-dark: #1b5e20;
-  --green-soft: #e8f3e9;
-  --soil: #795548;
-  --soil-soft: #efe6df;
-  --cream: #f8f4ec;
-  --ink: #21301f;
+  --blue: #1d4ed8;
+  --blue-dark: #1e3a8a;
+  --blue-soft: #e4ecf9;
+  --saffron: #b45309;
+  --saffron-bright: #f59e0b;
+  --saffron-soft: #f7ead9;
+  --cream: #faf6ee;
+  --ink: #1f2a3a;
+  --teal: #0f766e;
+  --teal-bg: #e0f2f1;
   --warn: #9a5b13;
   --warn-bg: #fdf3e0;
   --bad: #b03a2e;
   --bad-bg: #fbe9e7;
   --card: #ffffff;
-  --line: #e6ddcc;
+  --line: #e5ddcc;
 }
 * { box-sizing: border-box; }
 body {
@@ -20,9 +23,9 @@ body {
   background: var(--cream); color: var(--ink); line-height: 1.5;
 }
 header {
-  background: linear-gradient(135deg, var(--green-dark), var(--green) 60%, #43a047);
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue) 60%, #3b82f6);
   color: #fff; padding: 18px 16px 16px; position: relative;
-  border-bottom: 4px solid var(--soil);
+  border-bottom: 4px solid var(--saffron-bright);
 }
 header h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.2px; }
 .tagline { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.95; padding-right: 96px; }
@@ -30,54 +33,54 @@ header h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.2px; }
 main { max-width: 720px; margin: 0 auto; padding: 12px 10px 32px; }
 .panel {
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-  padding: 16px; margin: 14px 0; box-shadow: 0 2px 6px rgba(121, 85, 72, 0.08);
+  padding: 16px; margin: 14px 0; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
 }
 .panel h2 {
-  margin: 0 0 12px; font-size: 1.08rem; color: var(--green-dark);
-  padding-bottom: 8px; border-bottom: 2px solid var(--green-soft);
+  margin: 0 0 12px; font-size: 1.08rem; color: var(--blue-dark);
+  padding-bottom: 8px; border-bottom: 2px solid var(--blue-soft);
 }
-.panel h2 span { color: var(--green-dark); }
+.panel h2 span { color: var(--blue-dark); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } .soil-grid { grid-template-columns: 1fr 1fr; } }
-label { display: flex; flex-direction: column; font-size: 0.88rem; font-weight: 700; gap: 5px; color: var(--soil); }
+label { display: flex; flex-direction: column; font-size: 0.88rem; font-weight: 700; gap: 5px; color: var(--saffron); }
 input, select {
   font-size: 1rem; padding: 11px 12px; border: 1.5px solid #d8ccb8; border-radius: 10px;
   background: #fffdf8; color: var(--ink);
 }
-input:focus, select:focus { outline: 2px solid var(--green); border-color: var(--green); }
+input:focus, select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
 button {
   font-size: 1.05rem; padding: 12px 20px; border: 0; border-radius: 12px;
-  background: linear-gradient(180deg, #388e3c, var(--green)); color: #fff; font-weight: 700;
-  cursor: pointer; box-shadow: 0 2px 4px rgba(27, 94, 32, 0.25);
+  background: linear-gradient(180deg, #2563eb, var(--blue)); color: #fff; font-weight: 700;
+  cursor: pointer; box-shadow: 0 2px 4px rgba(30, 58, 138, 0.3);
 }
 button:active { transform: translateY(1px); }
-button:disabled { background: #b9cbb9; box-shadow: none; cursor: default; }
+button:disabled { background: #aebcd4; box-shadow: none; cursor: default; }
 button.big { width: 100%; font-size: 1.15rem; padding: 16px 20px; }
 button.ghost {
   background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.8);
   box-shadow: none;
 }
-#settingsPanel button.ghost, .panel button.ghost { background: transparent; color: var(--green-dark); border-color: var(--green); }
+#settingsPanel button.ghost, .panel button.ghost { background: transparent; color: var(--blue-dark); border-color: var(--blue); }
 .row { display: flex; gap: 10px; margin-top: 10px; }
-.muted { color: #6d7a68; font-size: 0.85rem; }
+.muted { color: #64707f; font-size: 0.85rem; }
 .hidden { display: none !important; }
 .badge {
   display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 10px;
   border-radius: 20px; margin-left: 6px; vertical-align: middle;
 }
-.badge.low { background: var(--green-soft); color: var(--green-dark); border: 1px solid #bfe0c2; }
+.badge.low { background: var(--teal-bg); color: var(--teal); border: 1px solid #b2dfdb; }
 .badge.med { background: var(--warn-bg); color: var(--warn); border: 1px solid #eccf9a; }
 .badge.high { background: var(--bad-bg); color: var(--bad); border: 1px solid #ecb3ac; }
-.badge.demo { background: var(--soil-soft); color: var(--soil); border: 1px solid #d8c4b8; }
+.badge.demo { background: var(--saffron-soft); color: var(--saffron); border: 1px solid #e3cbae; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 0.94rem; margin: 10px 0; }
-.kv b { font-weight: 700; color: var(--soil); }
+.kv b { font-weight: 700; color: var(--saffron); }
 .crop-card {
-  border: 1px solid var(--line); border-left: 5px solid var(--green);
-  border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: #fffef9;
+  border: 1px solid var(--line); border-left: 5px solid var(--blue);
+  border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: #fdfefe;
 }
-.crop-card h3 { margin: 0 0 6px; font-size: 1.02rem; color: var(--green-dark); }
+.crop-card h3 { margin: 0 0 6px; font-size: 1.02rem; color: var(--blue-dark); }
 .crop-card .score {
-  float: right; color: #fff; background: var(--green); font-weight: 700;
+  float: right; color: #fff; background: var(--blue); font-weight: 700;
   border-radius: 20px; padding: 2px 10px; font-size: 0.85rem;
 }
 .crop-card p { margin: 6px 0; }
@@ -87,7 +90,7 @@ button.ghost {
   display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed #ddd2bd; font-size: 0.94rem;
 }
 .calendar-row .win {
-  min-width: 112px; font-weight: 700; color: #fff; background: var(--soil);
+  min-width: 112px; font-weight: 700; color: #fff; background: var(--saffron);
   border-radius: 8px; padding: 4px 8px; align-self: flex-start; text-align: center; font-size: 0.82rem;
 }
 .alert {
@@ -97,5 +100,5 @@ button.ghost {
 footer { max-width: 720px; margin: 0 auto; padding: 0 14px 28px; }
 footer p { font-size: 0.75rem; color: #8a9284; }
 #keyStatus { margin-top: 8px; }
-.src { font-size: 0.72rem; color: #9aa392; }
-h3 { color: var(--green-dark); }
+.src { font-size: 0.72rem; color: #98a0ab; }
+h3 { color: var(--blue-dark); }
