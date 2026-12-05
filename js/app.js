@@ -9,6 +9,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $("langBtn").textContent = LANG === "hi" ? "EN" : "हिं";
+  renderAiState();
   if (state.env) renderEnv(state.env);
   const cached = localStorage.getItem("fs_last_plan");
   if (cached) { try { renderPlan(JSON.parse(cached), true); } catch (e) {} }
@@ -29,6 +30,21 @@ function init() {
 
   applyLang();
   hydrateIcons();
+  wakeAi();
+}
+
+// Pings the server on page load so a sleeping free-tier instance is awake by the time it is needed.
+async function wakeAi() {
+  if (!PROXY_URL) return;
+  state.ai = "waking";
+  renderAiState();
+  state.ai = (await pingAi()) ? "ready" : "demo";
+  renderAiState();
+}
+
+function renderAiState() {
+  const key = { waking: "aiWaking", ready: "aiReady", demo: "aiDemo" }[state.ai];
+  $("aiState").textContent = key ? t(key) : "";
 }
 
 function readProfile() {

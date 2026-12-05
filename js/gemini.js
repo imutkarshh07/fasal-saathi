@@ -1,10 +1,25 @@
 // Gemini integration: Soil Health Card vision extraction + grounded crop plan.
-// Calls go through the serverless proxy in PROXY_URL (js/config.js), which holds the API key.
-// With no proxy deployed, or if it is unreachable, the plan falls back to precomputed demo output.
+// Calls go through the server in PROXY_URL (js/config.js), which holds the API key.
+// With no server configured, or if it is slow or unreachable, the plan falls back to precomputed demo output.
+
+const AI_TIMEOUT_MS = 25000; // free Render services sleep, so the first call can be slow
+
+async function aiFetch(path, options) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT_MS);
+  try { return await fetch(PROXY_URL + path, { ...options, signal: ctl.signal }); }
+  finally { clearTimeout(timer); }
+}
+
+// Wake-up ping for a sleeping server. Resolves true when it answers, false otherwise.
+async function pingAi() {
+  if (!PROXY_URL) return false;
+  try { return (await aiFetch("/health")).ok; } catch (e) { return false; }
+}
 
 async function geminiCall(parts, responseSchema) {
-  if (!PROXY_URL) throw new Error("AI proxy disabled");
-  const r = await fetch(PROXY_URL, {
+  if (!PROXY_URL) throw new Error("AI server not configured");
+  const r = await aiFetch("/api/gemini", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ parts, responseSchema }),
@@ -82,7 +97,7 @@ async function generatePlan(profile, soil, env) {
   if (PROXY_URL) {
     try {
       return { plan: await geminiCall(buildPlanPrompt(profile, soil, env), PLAN_SCHEMA), demo: false };
-    } catch (e) { /* proxy down or rate limited: use the demo plan below */ }
+    } catch (e) { /* server asleep, down or rate limited: use the demo plan below */ }
   }
   const pre = (typeof PRECOMPUTED !== "undefined") ? PRECOMPUTED : {};
   const hit = pre[matchDemoId(profile)] || pre["darbhanga-kharif"];

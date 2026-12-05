@@ -21,12 +21,12 @@ This is a recommender, not an autonomous agent. There are no loops, tools or sel
 ```
 browser (static page, no backend)
   |- js/env.js     Open-Meteo (weather, elevation) + BSDMA class + river distance  -> flood score
-  |- js/gemini.js  -> api/gemini.js (Vercel function, holds the key) -> Gemini, constrained to curated notes in js/data.js          -> JSON plan
+  |- js/gemini.js  -> server.js on Render (holds the key) -> Gemini, constrained to curated notes in js/data.js          -> JSON plan
   |- js/app.js     renders gauge, sparkline, crop cards, timeline calendar
   '- js/i18n.js    Hindi-first strings with English toggle
 ```
 
-Flood score (0-100) is a transparent weighted blend of four inputs: BSDMA district flood class, elevation, distance to the nearest major river and forecast rain (rain counts less outside the monsoon). Bands: Low, Medium, High. The model is only asked to choose and explain crops from the supplied notes and the computed environment, and must answer in a fixed JSON shape that the UI renders. Without the function deployed, the app serves precomputed plans for two demo profiles (clearly badged "Demo data").
+Flood score (0-100) is a transparent weighted blend of four inputs: BSDMA district flood class, elevation, distance to the nearest major river and forecast rain (rain counts less outside the monsoon). Bands: Low, Medium, High. The model is only asked to choose and explain crops from the supplied notes and the computed environment, and must answer in a fixed JSON shape that the UI renders. Without the server, the app serves precomputed plans for two demo profiles (clearly badged "Demo data").
 
 ## Run it
 
@@ -36,15 +36,17 @@ No build step. Open `index.html` or serve the folder:
 python3 -m http.server 8000
 ```
 
-Demo mode works with zero setup (this is what GitHub Pages serves): live weather/flood data plus precomputed plans.
+Demo mode works with zero setup (the default): live weather/flood data plus precomputed plans.
 
-Live AI (soil-card reading and fresh crop plans) runs through a small serverless function, `api/gemini.js`, so no API key is ever in the browser or this repo. Deploy on Vercel with no build settings:
+Live AI (soil-card reading and fresh crop plans) runs through `server.js`, a dependency-free Node server, so no API key is ever in the browser or this repo. It serves the site, `GET /health` and `POST /api/gemini`.
 
-1. Import this GitHub repo at [vercel.com/new](https://vercel.com/new) (framework preset: Other, leave everything else empty).
-2. Add an environment variable `GEMINI_API_KEY` with a free key from [aistudio.google.com](https://aistudio.google.com).
-3. Deploy. The page calls `/api/gemini` on the same domain.
+```bash
+GEMINI_API_KEY=your-key node server.js   # http://localhost:8000
+```
 
-The function accepts POST only, from its own origin only, limits request size, rate-limits per IP and walks a model fallback chain. If it is missing or fails, the app falls back to demo mode.
+Deploy on Render (free plan) with the included `render.yaml` Blueprint: New > Blueprint, pick this repo, enter `GEMINI_API_KEY` when asked. Then set `PROXY_URL` in `js/config.js` to the service URL so a static frontend (GitHub Pages, Vercel) can call it. Free Render services sleep when idle, so the page pings `/health` on load, shows an "AI is waking up" note, waits up to 25 seconds, and falls back to demo mode if the server does not answer.
+
+The API accepts POST only, from allowed origins only (GitHub Pages, the Render URL, the Vercel frontend), limits request size, rate-limits per IP and walks a model fallback chain.
 
 ## Tests
 
@@ -62,8 +64,9 @@ js/i18n.js          Hindi/English string table + language state
 js/data.js          districts, river polylines, advisory notes (sources per note)
 js/env.js           elevation / weather / river distance / flood+drought scoring
 js/gemini.js        proxy calls: soil-card vision + constrained crop-plan JSON, demo fallback
-js/config.js        PROXY_URL setting (default /api/gemini)
-api/gemini.js       Vercel serverless function that holds the Gemini key
+js/config.js        PROXY_URL setting (empty = demo mode)
+server.js           Node server: static files, /health, /api/gemini proxy holding the key
+render.yaml         Render Blueprint (free web service)
 js/precomputed.js   demo-mode plans (regenerate: node tools/precompute.mjs)
 js/app.js           UI wiring and state
 tools/              test + demo-data generator (not shipped to the browser)
@@ -73,8 +76,8 @@ tools/              test + demo-data generator (not shipped to the browser)
 
 - Flood risk is a screening estimate from public data, not a forecast or official warning.
 - District-level only; rivers are simplified polylines. Block-level data is on the roadmap.
-- Without the function (e.g. on GitHub Pages) only the Darbhanga kharif and Buxar rabi demo plans are available and card photos are not read; farmers can type soil values instead.
-- The rate limit is per warm serverless instance (best effort), not a hard global quota.
+- Without the server only the Darbhanga kharif and Buxar rabi demo plans are available and card photos are not read; farmers can type soil values instead.
+- The rate limit is per server process (best effort, resets on restart), not a hard global quota.
 - Advisory text is generated from curated notes and should be checked with the local KVK before big decisions.
 
 ## Data sources
