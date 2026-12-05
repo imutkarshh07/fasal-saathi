@@ -13,7 +13,7 @@ const sandbox = {};
 new Function("S", dataSrc.replace(/const /g, "S.") + "")(sandbox);
 const { SAMPLE_PROFILES, ADVISORY_NOTES, DISTRICTS } = sandbox;
 
-const MODEL = "gemini-2.0-flash";
+const MODEL = "gemini-3.8-flash";
 const PLAN_SYSTEM = `You are an agronomy advisor for smallholder farmers in Bihar, India.
 Rules:
 - Use ONLY the provided advisory notes for fertiliser doses, variety names and disease/pest remedies. If something is not covered by the notes, say so in the "why"/"details" text instead of inventing numbers.

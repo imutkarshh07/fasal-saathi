@@ -2,7 +2,7 @@
 // The API key is entered by the user in Settings and stored only in localStorage.
 // Without a key the app runs on precomputed demo outputs (see js/precomputed.js).
 
-const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_MODEL = "gemini-3.8-flash";
 const LS_KEY = "fs_gemini_key";
 
 function getApiKey() { return localStorage.getItem(LS_KEY) || ""; }
