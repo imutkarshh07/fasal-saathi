@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fasal Saathi - AI Crop Advisor for Bihar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Fasal Saathi</h1>
+  <p class="tagline">AI crop advisor for Bihar's smallholders - flood, soil and weather aware</p>
+  <button id="settingsBtn" class="ghost">Settings</button>
+</header>
+
+<div id="settingsPanel" class="panel hidden">
+  <h2>Settings</h2>
+  <p class="muted">Add your own Gemini API key to run live AI. It never leaves your browser (localStorage only). Without a key the app shows demo results.</p>
+  <input id="apiKeyInput" type="password" placeholder="Gemini API key" autocomplete="off">
+  <div class="row">
+    <button id="saveKeyBtn">Save key</button>
+    <button id="clearKeyBtn" class="ghost">Remove key</button>
+  </div>
+  <p id="keyStatus" class="muted"></p>
+</div>
+
+<main>
+  <section class="panel" id="stepProfile">
+    <h2>1. Farmer profile</h2>
+    <div class="grid">
+      <label>District
+        <select id="district"></select>
+      </label>
+      <label>Block
+        <input id="block" placeholder="e.g. Hanumannagar">
+      </label>
+      <label>Land type
+        <select id="landType">
+          <option value="lowland">Lowland (niche zameen)</option>
+          <option value="midland">Midland</option>
+          <option value="upland">Upland (unchi zameen)</option>
+        </select>
+      </label>
+      <label>Irrigation
+        <select id="irrigation">
+          <option value="rainfed">Rainfed (baarish par)</option>
+          <option value="canal">Canal</option>
+          <option value="tubewell">Tubewell / borewell</option>
+          <option value="pond">Pond / other</option>
+        </select>
+      </label>
+      <label>Season
+        <select id="season">
+          <option value="kharif">Kharif (Jun-Oct)</option>
+          <option value="rabi">Rabi (Nov-Apr)</option>
+          <option value="zaid">Zaid (Mar-Jun)</option>
+        </select>
+      </label>
+      <label>Land area (hectare)
+        <input id="areaHa" type="number" min="0.1" step="0.1" value="1">
+      </label>
+    </div>
+  </section>
+
+  <section class="panel" id="stepSoil">
+    <h2>2. Soil Health Card (optional)</h2>
+    <p class="muted">Upload a photo of the Soil Health Card; AI reads pH, N, P, K and organic carbon. Or type values by hand.</p>
+    <input type="file" id="soilFile" accept="image/*">
+    <p id="soilStatus" class="muted"></p>
+    <div class="grid soil-grid">
+      <label>pH <input id="ph" type="number" step="0.1" placeholder="6.5"></label>
+      <label>Nitrogen (N)
+        <select id="n"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+      </label>
+      <label>Phosphorus (P)
+        <select id="p"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+      </label>
+      <label>Potassium (K)
+        <select id="k"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+      </label>
+      <label>Organic carbon % <input id="oc" type="number" step="0.01" placeholder="0.50"></label>
+    </div>
+  </section>
+
+  <section class="panel" id="stepEnv">
+    <h2>3. Environment intelligence</h2>
+    <button id="analyzeBtn">Analyse location</button>
+    <div id="envResult" class="hidden"></div>
+  </section>
+
+  <section class="panel" id="stepPlan">
+    <h2>4. AI crop plan</h2>
+    <button id="planBtn" disabled>Generate crop plan</button>
+    <span id="planStatus" class="muted"></span>
+    <div id="planResult" class="hidden"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Built at PromptWars x Quad Patna (AgriTech Bihar). Live data: Open-Meteo. Flood classes: BSDMA. Agronomy notes: ICAR/IRRI/KVK advisories. Advisory only - confirm with your KVK before big decisions.</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/precomputed.js"></script>
+<script src="js/env.js"></script>
+<script src="js/gemini.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
