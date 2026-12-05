@@ -156,7 +156,7 @@ function renderPlan(out, fromCache) {
   const crops = plan.ranked_crops.map(c => `
     <div class="crop-card">
       <h3>${c.name} <span class="score">${c.score}/100</span></h3>
-      <div><span class="badge ${c.flood_tolerance === "high" ? "low" : c.flood_tolerance === "medium" ? "med" : "high"}">🌊 ${t("floodTol")}: ${tolWord(c.flood_tolerance)}</span></div>
+      <div><span class="badge ${c.flood_tolerance === "high" ? "low" : c.flood_tolerance === "medium" ? "med" : "high"}">${icon("waves",14)} ${t("floodTol")}: ${tolWord(c.flood_tolerance)}</span></div>
       <p>${c.why}</p>
       <p class="muted">${t("riskWord")}: ${c.risk}</p>
       ${c.source_id ? `<p class="src">${t("basis")} ${c.source_id}</p>` : ""}
