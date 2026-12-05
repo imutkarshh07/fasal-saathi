@@ -32,6 +32,7 @@ function init() {
   $("soilFile").onchange = onSoilFile;
 
   applyLang();
+  hydrateIcons();
 }
 
 function refreshKeyStatus() {
@@ -115,14 +116,14 @@ function bandBadge(band) {
 }
 
 function renderEnv(env) {
-  const drought = env.drought.note ? `<div class="alert">⚠️ ${env.drought.note}</div>` : "";
+  const drought = env.drought.note ? `<div class="alert">${icon("alert",16)} ${env.drought.note}</div>` : "";
   $("envResult").innerHTML = `
     <div class="kv">
       <b>${t("floodRisk")}</b><span>${bandBadge(env.floodBand)} <span class="src">${env.floodClassLabel}</span></span>
       <b>${t("elevation")}</b><span>${env.elevationM != null ? env.elevationM + " m" : "n/a"}</span>
       <b>${t("nearestRiver")}</b><span>${env.river.name} (~${env.river.km} km)</span>
       <b>${t("rain30")}</b><span>${env.weather.past30RainMm} mm</span>
-      <b>${t("rain7")}</b><span>${env.weather.next7RainMm} mm${env.weather.heavyRainDaysNext7 ? ` (${env.weather.heavyRainDaysNext7}⚡)` : ""}</span>
+      <b>${t("rain7")}</b><span>${env.weather.next7RainMm} mm${env.weather.heavyRainDaysNext7 ? " " + icon("bolt",12) + env.weather.heavyRainDaysNext7 : ""}</span>
       <b>${t("temp")}</b><span>${env.weather.tMin}-${env.weather.tMax}°C</span>
     </div>
     ${drought}
@@ -161,10 +162,10 @@ function renderPlan(out, fromCache) {
       ${c.source_id ? `<p class="src">${t("basis")} ${c.source_id}</p>` : ""}
     </div>`).join("");
   const avoid = plan.avoid.map(a => `
-    <div class="crop-card avoid-card"><h3>🚫 ${a.name}</h3><p>${a.reason}</p></div>`).join("");
+    <div class="crop-card avoid-card"><h3>${icon("ban",16)} ${a.name}</h3><p>${a.reason}</p></div>`).join("");
   const cal = plan.calendar.map(c => `
     <div class="calendar-row"><span class="win">${c.window}</span><span><b>${c.task}.</b> ${c.details}</span></div>`).join("");
-  const alerts = (plan.alerts || []).map(a => `<div class="alert">⚠️ ${a}</div>`).join("");
+  const alerts = (plan.alerts || []).map(a => `<div class="alert">${icon("alert",16)} ${a}</div>`).join("");
   $("planResult").innerHTML = `
     ${cacheNote}
     <h3>${t("recoCrops")} ${badge}</h3>${crops}

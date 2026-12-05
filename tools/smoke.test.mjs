@@ -10,7 +10,7 @@ const { window } = dom;
 // localStorage shim exists in jsdom; fetch needs wiring to node's
 window.fetch = fetch;
 
-const combined = ["js/i18n.js", "js/data.js", "js/precomputed.js", "js/env.js", "js/gemini.js", "js/app.js"].map(load).join("\n;\n")
+const combined = ["js/icons.js", "js/i18n.js", "js/data.js", "js/precomputed.js", "js/env.js", "js/gemini.js", "js/app.js"].map(load).join("\n;\n")
   + "\n;globalThis.__getState = () => state; globalThis.__getPre = () => PRECOMPUTED;";
 window.eval(combined);
 

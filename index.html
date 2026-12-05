@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fasal Saathi - फसल साथी</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
-  <h1>🌾 फसल साथी</h1>
+  <h1><i data-ic="wheat" data-sz="26"></i> फसल साथी</h1>
   <p class="tagline" data-i18n="tagline"></p>
   <div class="hdr-btns">
     <button id="langBtn" class="ghost">EN</button>
-    <button id="settingsBtn" class="ghost">⚙️</button>
+    <button id="settingsBtn" class="ghost" aria-label="Settings"><i data-ic="gear" data-sz="18"></i></button>
   </div>
 </header>
 
@@ -29,7 +29,7 @@
 
 <main>
   <section class="panel" id="stepProfile">
-    <h2>🧑‍🌾 <span data-i18n="step1"></span></h2>
+    <h2><i data-ic="farmer" data-sz="20"></i> <span data-i18n="step1"></span></h2>
     <div class="grid">
       <label><span data-i18n="district"></span>
         <select id="district"></select>
@@ -66,7 +66,7 @@
   </section>
 
   <section class="panel" id="stepSoil">
-    <h2>🧪 <span data-i18n="step2"></span></h2>
+    <h2><i data-ic="flask" data-sz="20"></i> <span data-i18n="step2"></span></h2>
     <p class="muted" data-i18n="soilNote"></p>
     <input type="file" id="soilFile" accept="image/*">
     <p id="soilStatus" class="muted"></p>
@@ -86,14 +86,14 @@
   </section>
 
   <section class="panel" id="stepEnv">
-    <h2>🌦️ <span data-i18n="step3"></span></h2>
-    <button id="analyzeBtn" class="big">📍 <span data-i18n="analyze"></span></button>
+    <h2><i data-ic="weather" data-sz="20"></i> <span data-i18n="step3"></span></h2>
+    <button id="analyzeBtn" class="big"><i data-ic="pin" data-sz="20"></i> <span data-i18n="analyze"></span></button>
     <div id="envResult" class="hidden"></div>
   </section>
 
   <section class="panel" id="stepPlan">
-    <h2>🌱 <span data-i18n="step4"></span></h2>
-    <button id="planBtn" class="big" disabled>✅ <span data-i18n="genPlan"></span></button>
+    <h2><i data-ic="sprout" data-sz="20"></i> <span data-i18n="step4"></span></h2>
+    <button id="planBtn" class="big" disabled><i data-ic="check" data-sz="20"></i> <span data-i18n="genPlan"></span></button>
     <span id="planStatus" class="muted"></span>
     <div id="planResult" class="hidden"></div>
   </section>
@@ -103,6 +103,7 @@
   <p>PromptWars x Quad Patna (AgriTech Bihar). Data: Open-Meteo, BSDMA, ICAR/IRRI/KVK advisories. यह सिर्फ सलाह है - बड़े फैसले से पहले KVK से पूछें।</p>
 </footer>
 
+<script src="js/icons.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/precomputed.js"></script>

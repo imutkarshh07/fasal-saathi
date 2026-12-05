@@ -102,3 +102,6 @@ footer p { font-size: 0.75rem; color: #8a9284; }
 #keyStatus { margin-top: 8px; }
 .src { font-size: 0.72rem; color: #98a0ab; }
 h3 { color: var(--blue-dark); }
+.ic { vertical-align: -0.22em; }
+h1 .ic, h2 .ic { margin-right: 4px; }
+button .ic { margin-right: 2px; }
