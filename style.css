@@ -10,9 +10,9 @@ body {
 header {
   background: var(--green); color: #fff; padding: 14px 16px 12px; position: relative;
 }
-header h1 { margin: 0; font-size: 1.35rem; }
-.tagline { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
-#settingsBtn { position: absolute; top: 12px; right: 12px; }
+header h1 { margin: 0; font-size: 1.5rem; }
+.tagline { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; padding-right: 90px; }
+.hdr-btns { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
 main { max-width: 720px; margin: 0 auto; padding: 10px 10px 30px; }
 .panel {
   background: var(--card); border-radius: 12px; padding: 14px 16px; margin: 12px 0;
@@ -26,9 +26,10 @@ input, select {
   font-size: 1rem; padding: 9px 10px; border: 1px solid #c8d2c8; border-radius: 8px; background: #fff;
 }
 button {
-  font-size: 1rem; padding: 10px 18px; border: 0; border-radius: 8px;
+  font-size: 1.05rem; padding: 12px 20px; border: 0; border-radius: 10px;
   background: var(--green); color: #fff; font-weight: 600; cursor: pointer;
 }
+button.big { width: 100%; font-size: 1.15rem; padding: 15px 20px; }
 button:disabled { background: #9db8a5; cursor: default; }
 button.ghost { background: transparent; color: var(--green-dark); border: 1px solid var(--green); }
 header button.ghost { color: #fff; border-color: rgba(255,255,255,0.7); }

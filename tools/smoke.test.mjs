@@ -10,7 +10,7 @@ const { window } = dom;
 // localStorage shim exists in jsdom; fetch needs wiring to node's
 window.fetch = fetch;
 
-const combined = ["js/data.js", "js/precomputed.js", "js/env.js", "js/gemini.js", "js/app.js"].map(load).join("\n;\n")
+const combined = ["js/i18n.js", "js/data.js", "js/precomputed.js", "js/env.js", "js/gemini.js", "js/app.js"].map(load).join("\n;\n")
   + "\n;globalThis.__getState = () => state; globalThis.__getPre = () => PRECOMPUTED;";
 window.eval(combined);
 
@@ -25,7 +25,7 @@ $("season").value = "kharif";
 await window.eval("onAnalyze()");
 await new Promise(r => setTimeout(r, 4000));
 const envHtml = $("envResult").innerHTML;
-assert(/Flood risk/.test(envHtml), "env panel rendered");
+assert(/बाढ़ का खतरा|Flood risk/.test(envHtml), "env panel rendered");
 assert(/m\b/.test(envHtml), "elevation shown");
 const env = window.__getState().env;
 console.log("  env:", JSON.stringify({ band: env.floodBand, score: env.floodScore, elev: env.elevationM, river: env.river, rain30: env.weather.past30RainMm, rain7: env.weather.next7RainMm }));
@@ -43,6 +43,6 @@ await window.eval("onPlan()");
 await new Promise(r => setTimeout(r, 300));
 const planHtml = $("planResult").innerHTML;
 assert(planHtml.includes("Swarna-Sub1"), "plan rendered with demo data");
-assert(planHtml.includes("Demo data"), "demo badge shown");
+assert(planHtml.includes("Demo data") || planHtml.includes("डेमो डेटा"), "demo badge shown");
 assert(!/NaN|undefined/.test(planHtml), "no NaN/undefined in plan HTML");
 console.log("ALL DONE");

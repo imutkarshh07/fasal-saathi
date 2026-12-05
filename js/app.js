@@ -1,7 +1,19 @@
-// UI wiring and state.
-const state = { env: null, soil: null };
+// UI wiring and state. All user-facing strings come from js/i18n.js (t()).
+const state = { env: null };
 
 const $ = id => document.getElementById(id);
+
+// Apply current language to every [data-i18n] / [data-i18n-ph] element.
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $("langBtn").textContent = LANG === "hi" ? "EN" : "हिं";
+  refreshKeyStatus();
+  if (state.env) renderEnv(state.env);
+  const cached = localStorage.getItem("fs_last_plan");
+  if (cached) { try { renderPlan(JSON.parse(cached), true); } catch (e) {} }
+}
 
 function init() {
   const sel = $("district");
@@ -11,26 +23,19 @@ function init() {
   });
   sel.value = "Darbhanga";
 
+  $("langBtn").onclick = () => { setLang(LANG === "hi" ? "en" : "hi"); applyLang(); };
   $("settingsBtn").onclick = () => $("settingsPanel").classList.toggle("hidden");
   $("saveKeyBtn").onclick = () => { setApiKey($("apiKeyInput").value.trim()); refreshKeyStatus(); };
   $("clearKeyBtn").onclick = () => { setApiKey(""); $("apiKeyInput").value = ""; refreshKeyStatus(); };
-  refreshKeyStatus();
-
   $("analyzeBtn").onclick = onAnalyze;
   $("planBtn").onclick = onPlan;
   $("soilFile").onchange = onSoilFile;
 
-  // restore last plan (offline-ish)
-  const cached = localStorage.getItem("fs_last_plan");
-  if (cached) {
-    try { renderPlan(JSON.parse(cached), true); } catch (e) {}
-  }
+  applyLang();
 }
 
 function refreshKeyStatus() {
-  $("keyStatus").textContent = getApiKey()
-    ? "Key saved in this browser. AI will run live."
-    : "No key set. Demo mode: live weather/flood data + precomputed AI plan.";
+  $("keyStatus").textContent = getApiKey() ? t("keySaved") : t("keyMissing");
 }
 
 function readProfile() {
@@ -67,15 +72,15 @@ async function onSoilFile(ev) {
   const f = ev.target.files[0];
   if (!f) return;
   const key = getApiKey();
-  if (!key) { $("soilStatus").textContent = "Demo mode: add a Gemini key in Settings to read soil cards, or type values by hand."; return; }
-  $("soilStatus").textContent = "Reading card...";
+  if (!key) { $("soilStatus").textContent = t("noKeySoil"); return; }
+  $("soilStatus").textContent = t("reading");
   try {
     const b64 = await fileToBase64(f);
     const s = await extractSoilCard(key, b64, f.type || "image/jpeg");
     setSoil(s);
-    $("soilStatus").textContent = "Card read. Check the values below and fix anything wrong.";
+    $("soilStatus").textContent = t("cardRead");
   } catch (e) {
-    $("soilStatus").textContent = "Could not read card: " + e.message;
+    $("soilStatus").textContent = t("cardFail") + e.message;
   }
 }
 
@@ -91,36 +96,37 @@ function fileToBase64(f) {
 async function onAnalyze() {
   const p = readProfile();
   $("analyzeBtn").disabled = true;
-  $("envResult").innerHTML = '<p class="muted">Fetching elevation, weather, river distance...</p>';
+  $("envResult").innerHTML = `<p class="muted">${t("fetching")}</p>`;
   $("envResult").classList.remove("hidden");
   try {
     state.env = await analyzeEnvironment(p.district);
     renderEnv(state.env);
     $("planBtn").disabled = false;
   } catch (e) {
-    $("envResult").innerHTML = `<p class="alert">Could not fetch live data: ${e.message}. Check internet and retry.</p>`;
+    $("envResult").innerHTML = `<p class="alert">${t("netFail")}${e.message}</p>`;
   }
   $("analyzeBtn").disabled = false;
 }
 
 function bandBadge(band) {
   const cls = band === "High" ? "high" : band === "Medium" ? "med" : "low";
-  return `<span class="badge ${cls}">${band}</span>`;
+  const label = LANG === "hi" ? { High: "ज़्यादा", Medium: "मध्यम", Low: "कम" }[band] : band;
+  return `<span class="badge ${cls}">${label}</span>`;
 }
 
 function renderEnv(env) {
-  const drought = env.drought.note ? `<div class="alert">${env.drought.note}</div>` : "";
+  const drought = env.drought.note ? `<div class="alert">⚠️ ${env.drought.note}</div>` : "";
   $("envResult").innerHTML = `
     <div class="kv">
-      <b>Flood risk</b><span>${bandBadge(env.floodBand)} <span class="src">score ${env.floodScore} - ${env.floodClassLabel}</span></span>
-      <b>Elevation</b><span>${env.elevationM != null ? env.elevationM + " m" : "n/a"}</span>
-      <b>Nearest river</b><span>${env.river.name} (~${env.river.km} km)</span>
-      <b>Rain, last 30 days</b><span>${env.weather.past30RainMm} mm</span>
-      <b>Rain, next 7 days</b><span>${env.weather.next7RainMm} mm${env.weather.heavyRainDaysNext7 ? ` (${env.weather.heavyRainDaysNext7} heavy-rain day${env.weather.heavyRainDaysNext7 > 1 ? "s" : ""})` : ""}</span>
-      <b>Temp next 7 days</b><span>${env.weather.tMin}-${env.weather.tMax} C</span>
+      <b>${t("floodRisk")}</b><span>${bandBadge(env.floodBand)} <span class="src">${env.floodClassLabel}</span></span>
+      <b>${t("elevation")}</b><span>${env.elevationM != null ? env.elevationM + " m" : "n/a"}</span>
+      <b>${t("nearestRiver")}</b><span>${env.river.name} (~${env.river.km} km)</span>
+      <b>${t("rain30")}</b><span>${env.weather.past30RainMm} mm</span>
+      <b>${t("rain7")}</b><span>${env.weather.next7RainMm} mm${env.weather.heavyRainDaysNext7 ? ` (${env.weather.heavyRainDaysNext7}⚡)` : ""}</span>
+      <b>${t("temp")}</b><span>${env.weather.tMin}-${env.weather.tMax}°C</span>
     </div>
     ${drought}
-    <p class="src">Live: Open-Meteo forecast+elevation. Flood history: BSDMA 2016 atlas classes. Rivers: OSM courses (simplified).</p>`;
+    <p class="src">Live: Open-Meteo. Flood history: BSDMA. Rivers: OSM (simplified).</p>`;
 }
 
 async function onPlan() {
@@ -129,41 +135,42 @@ async function onPlan() {
   if (!state.env) await onAnalyze();
   if (!state.env) return;
   $("planBtn").disabled = true;
-  $("planStatus").textContent = " Generating plan...";
+  $("planStatus").textContent = " " + t("generating");
   try {
     const out = await generatePlan(getApiKey(), profile, soil, state.env);
     localStorage.setItem("fs_last_plan", JSON.stringify({ ...out, profile, at: Date.now() }));
     renderPlan({ ...out, profile });
     $("planStatus").textContent = "";
   } catch (e) {
-    $("planStatus").textContent = " Failed: " + e.message;
+    $("planStatus").textContent = t("planFail") + e.message;
   }
   $("planBtn").disabled = false;
 }
 
 function renderPlan(out, fromCache) {
   const { plan, demo, demoLabel } = out;
-  const badge = demo ? `<span class="badge demo">Demo data${demoLabel ? " - " + demoLabel : ""}</span>` : "";
-  const cacheNote = fromCache ? '<p class="muted">Last saved plan (works offline).</p>' : "";
+  const badge = demo ? `<span class="badge demo">${t("demoData")}</span>` : "";
+  const cacheNote = fromCache ? `<p class="muted">${t("cachedPlan")}</p>` : "";
+  const tolWord = tol => LANG === "hi" ? { high: "ज़्यादा", medium: "मध्यम", low: "कम" }[tol] || tol : tol;
   const crops = plan.ranked_crops.map(c => `
     <div class="crop-card">
       <h3>${c.name} <span class="score">${c.score}/100</span></h3>
-      <div><span class="badge ${c.flood_tolerance === "high" ? "low" : c.flood_tolerance === "medium" ? "med" : "high"}">flood tolerance: ${c.flood_tolerance}</span></div>
+      <div><span class="badge ${c.flood_tolerance === "high" ? "low" : c.flood_tolerance === "medium" ? "med" : "high"}">🌊 ${t("floodTol")}: ${tolWord(c.flood_tolerance)}</span></div>
       <p>${c.why}</p>
-      <p class="muted">Risk: ${c.risk}</p>
-      ${c.source_id ? `<p class="src">Basis: advisory note ${c.source_id}</p>` : ""}
+      <p class="muted">${t("riskWord")}: ${c.risk}</p>
+      ${c.source_id ? `<p class="src">${t("basis")} ${c.source_id}</p>` : ""}
     </div>`).join("");
   const avoid = plan.avoid.map(a => `
-    <div class="crop-card avoid-card"><h3>${a.name}</h3><p>${a.reason}</p></div>`).join("");
+    <div class="crop-card avoid-card"><h3>🚫 ${a.name}</h3><p>${a.reason}</p></div>`).join("");
   const cal = plan.calendar.map(c => `
     <div class="calendar-row"><span class="win">${c.window}</span><span><b>${c.task}.</b> ${c.details}</span></div>`).join("");
-  const alerts = (plan.alerts || []).map(a => `<div class="alert">${a}</div>`).join("");
+  const alerts = (plan.alerts || []).map(a => `<div class="alert">⚠️ ${a}</div>`).join("");
   $("planResult").innerHTML = `
     ${cacheNote}
-    <h3>Recommended crops ${badge}</h3>${crops}
-    <h3>Avoid</h3>${avoid}
-    <h3>Crop calendar</h3>${cal}
-    ${alerts ? "<h3>Alerts</h3>" + alerts : ""}`;
+    <h3>${t("recoCrops")} ${badge}</h3>${crops}
+    <h3>${t("avoid")}</h3>${avoid}
+    <h3>${t("calendar")}</h3>${cal}
+    ${alerts ? `<h3>${t("alerts")}</h3>` + alerts : ""}`;
   $("planResult").classList.remove("hidden");
 }
 

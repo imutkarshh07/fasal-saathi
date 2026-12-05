@@ -1,105 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fasal Saathi - AI Crop Advisor for Bihar</title>
+<title>Fasal Saathi - फसल साथी</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Fasal Saathi</h1>
-  <p class="tagline">AI crop advisor for Bihar's smallholders - flood, soil and weather aware</p>
-  <button id="settingsBtn" class="ghost">Settings</button>
+  <h1>🌾 फसल साथी</h1>
+  <p class="tagline" data-i18n="tagline"></p>
+  <div class="hdr-btns">
+    <button id="langBtn" class="ghost">EN</button>
+    <button id="settingsBtn" class="ghost">⚙️</button>
+  </div>
 </header>
 
 <div id="settingsPanel" class="panel hidden">
-  <h2>Settings</h2>
-  <p class="muted">Add your own Gemini API key to run live AI. It never leaves your browser (localStorage only). Without a key the app shows demo results.</p>
-  <input id="apiKeyInput" type="password" placeholder="Gemini API key" autocomplete="off">
+  <h2 data-i18n="settingsTitle"></h2>
+  <p class="muted" data-i18n="settingsNote"></p>
+  <input id="apiKeyInput" type="password" data-i18n-ph="apiKeyPh" autocomplete="off">
   <div class="row">
-    <button id="saveKeyBtn">Save key</button>
-    <button id="clearKeyBtn" class="ghost">Remove key</button>
+    <button id="saveKeyBtn" data-i18n="saveKey"></button>
+    <button id="clearKeyBtn" class="ghost" data-i18n="clearKey"></button>
   </div>
   <p id="keyStatus" class="muted"></p>
 </div>
 
 <main>
   <section class="panel" id="stepProfile">
-    <h2>1. Farmer profile</h2>
+    <h2>🧑‍🌾 <span data-i18n="step1"></span></h2>
     <div class="grid">
-      <label>District
+      <label><span data-i18n="district"></span>
         <select id="district"></select>
       </label>
-      <label>Block
-        <input id="block" placeholder="e.g. Hanumannagar">
+      <label><span data-i18n="block"></span>
+        <input id="block" data-i18n-ph="blockPh">
       </label>
-      <label>Land type
+      <label><span data-i18n="landType"></span>
         <select id="landType">
-          <option value="lowland">Lowland (niche zameen)</option>
-          <option value="midland">Midland</option>
-          <option value="upland">Upland (unchi zameen)</option>
+          <option value="lowland" data-i18n="lowland"></option>
+          <option value="midland" data-i18n="midland"></option>
+          <option value="upland" data-i18n="upland"></option>
         </select>
       </label>
-      <label>Irrigation
+      <label><span data-i18n="irrigation"></span>
         <select id="irrigation">
-          <option value="rainfed">Rainfed (baarish par)</option>
-          <option value="canal">Canal</option>
-          <option value="tubewell">Tubewell / borewell</option>
-          <option value="pond">Pond / other</option>
+          <option value="rainfed" data-i18n="rainfed"></option>
+          <option value="canal" data-i18n="canal"></option>
+          <option value="tubewell" data-i18n="tubewell"></option>
+          <option value="pond" data-i18n="pond"></option>
         </select>
       </label>
-      <label>Season
+      <label><span data-i18n="season"></span>
         <select id="season">
-          <option value="kharif">Kharif (Jun-Oct)</option>
-          <option value="rabi">Rabi (Nov-Apr)</option>
-          <option value="zaid">Zaid (Mar-Jun)</option>
+          <option value="kharif" data-i18n="kharif"></option>
+          <option value="rabi" data-i18n="rabi"></option>
+          <option value="zaid" data-i18n="zaid"></option>
         </select>
       </label>
-      <label>Land area (hectare)
+      <label><span data-i18n="area"></span>
         <input id="areaHa" type="number" min="0.1" step="0.1" value="1">
       </label>
     </div>
   </section>
 
   <section class="panel" id="stepSoil">
-    <h2>2. Soil Health Card (optional)</h2>
-    <p class="muted">Upload a photo of the Soil Health Card; AI reads pH, N, P, K and organic carbon. Or type values by hand.</p>
+    <h2>🧪 <span data-i18n="step2"></span></h2>
+    <p class="muted" data-i18n="soilNote"></p>
     <input type="file" id="soilFile" accept="image/*">
     <p id="soilStatus" class="muted"></p>
     <div class="grid soil-grid">
       <label>pH <input id="ph" type="number" step="0.1" placeholder="6.5"></label>
-      <label>Nitrogen (N)
+      <label>N
         <select id="n"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
-      <label>Phosphorus (P)
+      <label>P
         <select id="p"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
-      <label>Potassium (K)
+      <label>K
         <select id="k"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
-      <label>Organic carbon % <input id="oc" type="number" step="0.01" placeholder="0.50"></label>
+      <label>OC % <input id="oc" type="number" step="0.01" placeholder="0.50"></label>
     </div>
   </section>
 
   <section class="panel" id="stepEnv">
-    <h2>3. Environment intelligence</h2>
-    <button id="analyzeBtn">Analyse location</button>
+    <h2>🌦️ <span data-i18n="step3"></span></h2>
+    <button id="analyzeBtn" class="big">📍 <span data-i18n="analyze"></span></button>
     <div id="envResult" class="hidden"></div>
   </section>
 
   <section class="panel" id="stepPlan">
-    <h2>4. AI crop plan</h2>
-    <button id="planBtn" disabled>Generate crop plan</button>
+    <h2>🌱 <span data-i18n="step4"></span></h2>
+    <button id="planBtn" class="big" disabled>✅ <span data-i18n="genPlan"></span></button>
     <span id="planStatus" class="muted"></span>
     <div id="planResult" class="hidden"></div>
   </section>
 </main>
 
 <footer>
-  <p>Built at PromptWars x Quad Patna (AgriTech Bihar). Live data: Open-Meteo. Flood classes: BSDMA. Agronomy notes: ICAR/IRRI/KVK advisories. Advisory only - confirm with your KVK before big decisions.</p>
+  <p>PromptWars x Quad Patna (AgriTech Bihar). Data: Open-Meteo, BSDMA, ICAR/IRRI/KVK advisories. यह सिर्फ सलाह है - बड़े फैसले से पहले KVK से पूछें।</p>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/precomputed.js"></script>
 <script src="js/env.js"></script>

@@ -1,45 +1,60 @@
-# Fasal Saathi - AI Crop Advisor for Bihar
+# फसल साथी (Fasal Saathi) - Crop Advisor for Bihar
 
-PromptWars x Quad Patna hackathon - AgriTech Bihar track.
+PromptWars x Quad Patna hackathon - AgriTech Bihar track. Solo build.
+
+**Live demo:** https://imutkarshh07.github.io/fasal-saathi/
 
 **The problem.** Bihar's smallholders farm some of India's most flood-exposed land (BSDMA: 28 of 38 districts are flood-prone, 15 extremely so) while the south faces drought. Generic crop advice ignores all of this. A farmer in Darbhanga and a farmer in Gaya get the same answer today.
 
-**What Fasal Saathi does.** A farmer picks their district, land type, irrigation and season, and optionally photographs their Soil Health Card. The app then:
+**What the app does.** A farmer picks district, land type, irrigation and season (Hindi-first UI, English toggle for judges), and can photograph their Soil Health Card. The app then shows:
 
-1. **Soil intelligence** - Gemini Vision reads pH, N, P, K and organic carbon off the card photo (manual entry fallback).
-2. **Environmental intelligence** - live elevation, 30-day rainfall and 10-day forecast (Open-Meteo), distance to the nearest major river, and the district's official BSDMA flood-proneness class, combined into a transparent flood-risk score (Low/Medium/High). A drought signal fires when monsoon rainfall collapses.
-3. **AI crop plan (RAG)** - Gemini answers strictly from a grounded note set (ICAR/IRRI/KVK/Bihar advisories): 3 ranked crops with reasons and flood-tolerance ratings, crops to avoid, a month-by-month sowing/irrigation/fertiliser/harvest calendar, and alerts. Flood-prone profiles get submergence-tolerant varieties (Swarna-Sub1 etc.) and alternatives like makhana or jute where they fit.
+1. **Soil intelligence** - Gemini vision reads pH, N, P, K and organic carbon off the card photo (manual entry fallback).
+2. **Weather and flood intelligence** - live elevation, 30-day rainfall and 10-day forecast (Open-Meteo), distance to the nearest major river, and the district's official BSDMA flood-proneness class, combined into a transparent flood-risk score (Low/Medium/High). A drought banner appears when monsoon rainfall collapses.
+3. **Crop plan (LLM + grounded notes)** - a recommendation call to Gemini constrained to a curated note set (ICAR/IRRI/KVK/Bihar advisories): 3 ranked crops with reasons and flood-tolerance ratings, crops to avoid, a month-wise sowing/irrigation/fertiliser/harvest calendar, and alert banners. Flood-prone profiles get submergence-tolerant varieties (Swarna-Sub1 etc.) and alternatives like makhana or jute where they fit.
 
-Output is in simple Hindi for the farmer; the UI is English. The whole app is a static page, light enough for a basic phone on a weak connection, and the last plan is cached locally for offline viewing.
+Advice text is in simple Hindi (Devanagari). The app is a static page (~40 KB, no frameworks), works on a basic phone, and caches the last plan locally for offline viewing.
 
 ## Run it
 
-No build step. Open `index.html`, or serve the folder:
+No build step. Open `index.html` or serve the folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Demo mode works with zero setup: live weather/flood data plus precomputed AI plans. To run live AI, get a free Gemini key at [aistudio.google.com](https://aistudio.google.com) and paste it into **Settings** in the app. The key is stored only in your browser's localStorage and is never in this repo.
+Demo mode works with zero setup: live weather/flood data plus precomputed plans. For live AI, get a free Gemini key at [aistudio.google.com](https://aistudio.google.com) and paste it into the app's Settings. The key stays in the browser's localStorage and is never in this repo.
 
-## Tech
+## Tests
 
-- Vanilla HTML/CSS/JS, no dependencies, ~30 KB total.
-- Open-Meteo Forecast + Elevation APIs (free, no key).
-- Gemini 2.0 Flash (vision + structured JSON output).
-- Data: BSDMA Bihar Floods 2016 (district flood classes), simplified major-river courses (OSM), curated agronomy notes with per-note sources (`js/data.js`).
+```bash
+npm install   # jsdom only
+npm test      # loads the app, runs a live environment analysis, renders a plan
+```
 
-## Repo layout
+## Project structure
 
-- `index.html`, `style.css`, `js/app.js` - UI
-- `js/env.js` - elevation/weather/river/flood-score engine
-- `js/gemini.js` - soil-card vision + RAG plan generation
-- `js/data.js` - districts, rivers, advisory knowledge base
-- `js/precomputed.js` - demo-mode AI outputs (`tools/precompute.mjs` regenerates)
+```
+index.html          UI markup (Hindi-first, data-i18n attributes)
+style.css           styles
+js/i18n.js          Hindi/English string table + language state
+js/data.js          districts, river polylines, advisory notes (sources per note)
+js/env.js           elevation / weather / river distance / flood+drought scoring
+js/gemini.js        Gemini calls: soil-card vision + constrained crop-plan JSON
+js/precomputed.js   demo-mode plans (regenerate: node tools/precompute.mjs)
+js/app.js           UI wiring and state
+tools/              test + demo-data generator (not shipped to the browser)
+```
+
+## Data sources
+
+- Open-Meteo Forecast + Elevation APIs (free, no key)
+- BSDMA "Bihar Floods 2016" (district flood classes)
+- OpenStreetMap river courses (simplified)
+- ICAR / IRRI / KVK / Soil Health Card scheme advisories (see `source` per note in `js/data.js`)
 
 ## Roadmap
 
-- GloFAS river-discharge feed for live flood warnings
+- GloFAS river-discharge feed for live flood alerts
 - Voice input in Hindi/Bhojpuri
-- Per-block granularity instead of district HQ
-- WhatsApp bot delivery for farmers without smartphones
+- Block-level granularity instead of district HQ
+- WhatsApp delivery for farmers without smartphones

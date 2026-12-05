@@ -1,15 +1,12 @@
 {
   "name": "fasal-saathi",
   "version": "1.0.0",
-  "description": "PromptWars x Quad Patna hackathon - AgriTech Bihar track.",
-  "main": "index.js",
+  "private": true,
+  "description": "Flood-aware crop advisor for Bihar smallholders (static web app)",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tools/smoke.test.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "jsdom": "^31.0.1"
+  "devDependencies": {
+    "jsdom": "^27.4.0"
   }
 }
