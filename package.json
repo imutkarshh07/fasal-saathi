@@ -5,7 +5,7 @@
   "description": "Flood-aware crop advisor for Bihar smallholders (static web app)",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "test:smoke": "node tools/smoke.test.mjs"
   },
   "devDependencies": {
