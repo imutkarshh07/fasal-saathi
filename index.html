@@ -51,7 +51,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="hero">
@@ -60,7 +60,6 @@
       <div class="brand"><i data-ic="wheat" data-sz="24"></i> फसल साथी</div>
       <div class="hdr-btns">
         <button id="langBtn" class="ghost" aria-label="Language">EN</button>
-        <button id="settingsBtn" class="ghost" aria-label="Settings"><i data-ic="gear" data-sz="18"></i></button>
       </div>
     </div>
     <h1 data-i18n="heroTitle"></h1>
@@ -76,17 +75,6 @@
     <path d="M0 30c240 40 480 40 720 10s480-40 720-10v30H0z"/>
   </svg>
 </header>
-
-<div id="settingsPanel" class="panel settings hidden">
-  <h2><span data-i18n="settingsTitle"></span></h2>
-  <p class="muted" data-i18n="settingsNote"></p>
-  <input id="apiKeyInput" type="password" aria-label="Gemini API key" data-i18n-ph="apiKeyPh" autocomplete="off">
-  <div class="row">
-    <button id="saveKeyBtn" data-i18n="saveKey"></button>
-    <button id="clearKeyBtn" class="outline" data-i18n="clearKey"></button>
-  </div>
-  <p id="keyStatus" class="muted"></p>
-</div>
 
 <main>
   <section class="panel" id="stepProfile" aria-labelledby="h-profile">
@@ -177,12 +165,13 @@
 </footer>
 
 <noscript><p class="panel" lang="en">Fasal Saathi needs JavaScript to fetch live weather and build a crop plan. Please enable it, or read the About section above.</p></noscript>
-<script src="js/icons.js?v=7"></script>
-<script src="js/i18n.js?v=7"></script>
-<script src="js/data.js?v=7"></script>
-<script src="js/precomputed.js?v=7"></script>
-<script src="js/env.js?v=7"></script>
-<script src="js/gemini.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/icons.js?v=8"></script>
+<script src="js/i18n.js?v=8"></script>
+<script src="js/data.js?v=8"></script>
+<script src="js/precomputed.js?v=8"></script>
+<script src="js/env.js?v=8"></script>
+<script src="js/gemini.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

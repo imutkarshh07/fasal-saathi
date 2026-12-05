@@ -9,7 +9,6 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $("langBtn").textContent = LANG === "hi" ? "EN" : "हिं";
-  refreshKeyStatus();
   if (state.env) renderEnv(state.env);
   const cached = localStorage.getItem("fs_last_plan");
   if (cached) { try { renderPlan(JSON.parse(cached), true); } catch (e) {} }
@@ -24,19 +23,12 @@ function init() {
   sel.value = "Darbhanga";
 
   $("langBtn").onclick = () => { setLang(LANG === "hi" ? "en" : "hi"); applyLang(); };
-  $("settingsBtn").onclick = () => $("settingsPanel").classList.toggle("hidden");
-  $("saveKeyBtn").onclick = () => { setApiKey($("apiKeyInput").value.trim()); refreshKeyStatus(); };
-  $("clearKeyBtn").onclick = () => { setApiKey(""); $("apiKeyInput").value = ""; refreshKeyStatus(); };
   $("analyzeBtn").onclick = onAnalyze;
   $("planBtn").onclick = onPlan;
   $("soilFile").onchange = onSoilFile;
 
   applyLang();
   hydrateIcons();
-}
-
-function refreshKeyStatus() {
-  $("keyStatus").textContent = getApiKey() ? t("keySaved") : t("keyMissing");
 }
 
 function readProfile() {
@@ -72,12 +64,11 @@ function setSoil(s) {
 async function onSoilFile(ev) {
   const f = ev.target.files[0];
   if (!f) return;
-  const key = getApiKey();
-  if (!key) { $("soilStatus").textContent = t("noKeySoil"); return; }
+  if (!PROXY_URL) { $("soilStatus").textContent = t("soilOff"); return; }
   $("soilStatus").textContent = t("reading");
   try {
     const b64 = await fileToBase64(f);
-    const s = await extractSoilCard(key, b64, f.type || "image/jpeg");
+    const s = await extractSoilCard(b64, f.type || "image/jpeg");
     setSoil(s);
     $("soilStatus").textContent = t("cardRead");
   } catch (e) {
@@ -185,7 +176,7 @@ async function onPlan() {
   $("planBtn").disabled = true;
   $("planStatus").textContent = " " + t("generating");
   try {
-    const out = await generatePlan(getApiKey(), profile, soil, state.env);
+    const out = await generatePlan(profile, soil, state.env);
     localStorage.setItem("fs_last_plan", JSON.stringify({ ...out, profile, at: Date.now() }));
     renderPlan({ ...out, profile });
     $("planStatus").textContent = "";

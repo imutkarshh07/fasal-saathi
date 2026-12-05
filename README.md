@@ -21,12 +21,12 @@ This is a recommender, not an autonomous agent. There are no loops, tools or sel
 ```
 browser (static page, no backend)
   |- js/env.js     Open-Meteo (weather, elevation) + BSDMA class + river distance  -> flood score
-  |- js/gemini.js  Gemini call, constrained to curated notes in js/data.js          -> JSON plan
+  |- js/gemini.js  -> proxy/worker.js (holds the key) -> Gemini, constrained to curated notes in js/data.js          -> JSON plan
   |- js/app.js     renders gauge, sparkline, crop cards, timeline calendar
   '- js/i18n.js    Hindi-first strings with English toggle
 ```
 
-Flood score (0-100) is a transparent weighted blend of four inputs: BSDMA district flood class, elevation, distance to the nearest major river and forecast rain (rain counts less outside the monsoon). Bands: Low, Medium, High. The model is only asked to choose and explain crops from the supplied notes and the computed environment, and must answer in a fixed JSON shape that the UI renders. Without an API key, the app serves precomputed plans for two demo profiles (clearly badged "Demo data").
+Flood score (0-100) is a transparent weighted blend of four inputs: BSDMA district flood class, elevation, distance to the nearest major river and forecast rain (rain counts less outside the monsoon). Bands: Low, Medium, High. The model is only asked to choose and explain crops from the supplied notes and the computed environment, and must answer in a fixed JSON shape that the UI renders. Without a proxy, the app serves precomputed plans for two demo profiles (clearly badged "Demo data").
 
 ## Run it
 
@@ -36,7 +36,13 @@ No build step. Open `index.html` or serve the folder:
 python3 -m http.server 8000
 ```
 
-Demo mode works with zero setup: live weather/flood data plus precomputed plans. For live AI, get a free Gemini key at [aistudio.google.com](https://aistudio.google.com) and paste it into the app's Settings. The key stays in the browser's localStorage and is never in this repo.
+Demo mode works with zero setup: live weather/flood data plus precomputed plans. Live AI (soil-card reading and fresh crop plans) goes through a small Cloudflare Worker proxy so no API key is ever in the browser or this repo:
+
+1. Create a Worker in the Cloudflare dashboard and paste in `proxy/worker.js`.
+2. Add a secret named `GEMINI_API_KEY` (Settings > Variables and Secrets) with a free key from [aistudio.google.com](https://aistudio.google.com).
+3. Deploy, then put the Worker URL in `js/config.js` as `PROXY_URL`.
+
+The Worker only accepts requests from the Pages origin, limits request size, rate-limits per IP and walks a model fallback chain. If `PROXY_URL` is empty or the Worker is unreachable, the app falls back to demo mode.
 
 ## Tests
 
@@ -53,7 +59,9 @@ style.css           styles
 js/i18n.js          Hindi/English string table + language state
 js/data.js          districts, river polylines, advisory notes (sources per note)
 js/env.js           elevation / weather / river distance / flood+drought scoring
-js/gemini.js        Gemini calls: soil-card vision + constrained crop-plan JSON
+js/gemini.js        proxy calls: soil-card vision + constrained crop-plan JSON, demo fallback
+js/config.js        PROXY_URL setting
+proxy/worker.js     Cloudflare Worker that holds the Gemini key
 js/precomputed.js   demo-mode plans (regenerate: node tools/precompute.mjs)
 js/app.js           UI wiring and state
 tools/              test + demo-data generator (not shipped to the browser)
@@ -63,7 +71,8 @@ tools/              test + demo-data generator (not shipped to the browser)
 
 - Flood risk is a screening estimate from public data, not a forecast or official warning.
 - District-level only; rivers are simplified polylines. Block-level data is on the roadmap.
-- Without a Gemini key only the Darbhanga kharif and Buxar rabi demo plans are available; other profiles need a key.
+- Without the proxy only the Darbhanga kharif and Buxar rabi demo plans are available and card photos are not read; farmers can type soil values instead.
+- The Worker rate limit is per Cloudflare isolate (best effort), not a hard global quota.
 - Advisory text is generated from curated notes and should be checked with the local KVK before big decisions.
 
 ## Data sources

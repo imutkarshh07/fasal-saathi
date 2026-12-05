@@ -1,34 +1,16 @@
-// Gemini integration: Soil Health Card vision extraction + RAG crop plan.
-// The API key is entered by the user in Settings and stored only in localStorage.
-// Without a key the app runs on precomputed demo outputs (see js/precomputed.js).
+// Gemini integration: Soil Health Card vision extraction + grounded crop plan.
+// Calls go through the proxy in PROXY_URL (js/config.js), which holds the API key.
+// With no proxy configured, or if it is unreachable, the plan falls back to precomputed demo output.
 
-const GEMINI_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"];
-const LS_KEY = "fs_gemini_key";
-
-function getApiKey() { return localStorage.getItem(LS_KEY) || ""; }
-function setApiKey(k) { k ? localStorage.setItem(LS_KEY, k) : localStorage.removeItem(LS_KEY); }
-
-async function geminiCall(key, parts, responseSchema) {
-  const body = {
-    contents: [{ role: "user", parts }],
-    generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
-  };
-  if (responseSchema) body.generationConfig.responseSchema = responseSchema;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/MODEL:generateContent?key=${encodeURIComponent(key)}`;
-  let lastErr = null;
-  for (const m of GEMINI_MODELS) {
-    const r = await fetch(url.replace("MODEL", m), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (r.ok) {
-      const j = await r.json();
-      const txt = j.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (txt) return JSON.parse(txt);
-      lastErr = new Error("Gemini returned no text");
-      continue;
-    }
-    lastErr = new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    if (![404, 429, 500, 503].includes(r.status)) throw lastErr; // auth etc: don't retry other models
-  }
-  throw lastErr;
+async function geminiCall(parts, responseSchema) {
+  if (!PROXY_URL) throw new Error("AI proxy not configured");
+  const r = await fetch(PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ parts, responseSchema }),
+  });
+  if (!r.ok) throw new Error(`AI service ${r.status}`);
+  return r.json();
 }
 
 const SOIL_SCHEMA = {
@@ -40,8 +22,8 @@ const SOIL_SCHEMA = {
   },
 };
 
-async function extractSoilCard(key, base64Image, mimeType) {
-  return geminiCall(key, [
+async function extractSoilCard(base64Image, mimeType) {
+  return geminiCall([
     { text: "This is a photo of an Indian Soil Health Card. Extract: pH (number), organic carbon OC (% number), and nitrogen N, phosphorus P, potassium K as the printed class (low/medium/high) or value. If a value is unreadable, omit it. Return JSON only." },
     { inlineData: { mimeType, data: base64Image } },
   ], SOIL_SCHEMA);
@@ -96,16 +78,15 @@ function buildPlanPrompt(profile, soil, env) {
 }
 
 // Returns { plan, demo: boolean, demoLabel?: string }
-async function generatePlan(key, profile, soil, env) {
-  if (key) {
-    const plan = await geminiCall(key, buildPlanPrompt(profile, soil, env), PLAN_SCHEMA);
-    return { plan, demo: false };
+async function generatePlan(profile, soil, env) {
+  if (PROXY_URL) {
+    try {
+      return { plan: await geminiCall(buildPlanPrompt(profile, soil, env), PLAN_SCHEMA), demo: false };
+    } catch (e) { /* proxy down or rate limited: use the demo plan below */ }
   }
   const pre = (typeof PRECOMPUTED !== "undefined") ? PRECOMPUTED : {};
-  const exact = pre[matchDemoId(profile)];
-  const fallback = pre["darbhanga-kharif"];
-  const hit = exact || fallback;
-  if (!hit) throw new Error("No API key and no demo data bundled.");
+  const hit = pre[matchDemoId(profile)] || pre["darbhanga-kharif"];
+  if (!hit) throw new Error("AI service unavailable and no demo data bundled.");
   return { plan: hit.plan, demo: true, demoLabel: hit.label };
 }
 

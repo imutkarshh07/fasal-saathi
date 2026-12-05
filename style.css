@@ -100,15 +100,12 @@ main { max-width: 960px; margin: -28px auto 0; padding: 0 14px 34px; position: r
   background: var(--navy); color: var(--saffron); font-size: 0.9rem; font-weight: 800; flex: none;
 }
 .h-ic { margin-left: auto; color: #9db0dd; display: inline-flex; }
-.settings { max-width: 932px; margin: 0 auto; position: relative; top: -34px; z-index: 2; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .soil-grid { grid-template-columns: repeat(5, 1fr); margin-top: 6px; }
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
   .soil-grid { grid-template-columns: 1fr 1fr; }
 }
-.row { display: flex; gap: 10px; margin-top: 10px; }
-.row button { flex: 1; }
 .muted { color: var(--muted); font-size: 0.86rem; }
 .hidden { display: none !important; }
 .ic { vertical-align: -0.2em; flex: none; }
