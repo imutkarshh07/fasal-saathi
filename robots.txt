@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://imutkarshh07.github.io/fasal-saathi/sitemap.xml

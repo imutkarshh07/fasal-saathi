@@ -4,8 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1f4d">
-<title>Fasal Saathi - फसल साथी</title>
-<link rel="stylesheet" href="style.css?v=6">
+<title>Fasal Saathi - फसल साथी | Flood-aware crop advisor for Bihar farmers</title>
+<meta name="description" content="Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.">
+<meta name="keywords" content="Bihar, crop advisor, flood risk, kharif, rabi, farmers, Hindi, agritech, Open-Meteo, BSDMA">
+<meta name="author" content="Utkarsh Mishra">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://imutkarshh07.github.io/fasal-saathi/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f4d'/%3E%3Cpath d='M16 26V12m0 0c-3 0-5-2.4-5-5.4 3 0 5 2.4 5 5.4zm0 0c3 0 5-2.4 5-5.4-3 0-5 2.4-5 5.4zm0 8c-3 0-5-2.4-5-5.4 3 0 5 2.4 5 5.4zm0 0c3 0 5-2.4 5-5.4-3 0-5 2.4-5 5.4z' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fasal Saathi">
+<meta property="og:title" content="Fasal Saathi - Flood-aware crop advisor for Bihar">
+<meta property="og:description" content="Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.">
+<meta property="og:url" content="https://imutkarshh07.github.io/fasal-saathi/">
+<meta property="og:image" content="https://imutkarshh07.github.io/fasal-saathi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:locale:alternate" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fasal Saathi - Flood-aware crop advisor for Bihar">
+<meta name="twitter:description" content="Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.">
+<meta name="twitter:image" content="https://imutkarshh07.github.io/fasal-saathi/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Fasal Saathi",
+  "alternateName": "फसल साथी",
+  "url": "https://imutkarshh07.github.io/fasal-saathi/",
+  "description": "Free, lightweight crop advisor for Bihar farmers. Enter district, land and season to get a flood-risk score from live weather and elevation, plus a ranked crop plan and sowing calendar in simple Hindi.",
+  "applicationCategory": "AgricultureApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": ["hi", "en"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "audience": { "@type": "Audience", "audienceType": "Smallholder farmers in Bihar, India" },
+  "author": { "@type": "Person", "name": "Utkarsh Mishra" },
+  "codeRepository": "https://github.com/imutkarshh07/fasal-saathi",
+  "featureList": [
+    "Flood-risk score from BSDMA district class, elevation, river distance and live rainfall",
+    "30-day rainfall trend and 7-day forecast from Open-Meteo",
+    "Ranked crop recommendations with flood tolerance, grounded in ICAR/IRRI/KVK notes",
+    "Month-wise sowing, irrigation, fertiliser and harvest calendar in Hindi",
+    "Soil Health Card photo reading",
+    "Works offline with the last saved plan"
+  ]
+}
+</script>
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="hero">
@@ -20,7 +66,7 @@
     <h1 data-i18n="heroTitle"></h1>
     <p class="hero-sub" data-i18n="heroSub"></p>
     <a href="#stepProfile" class="cta"><span data-i18n="start"></span> <i data-ic="arrow" data-sz="18"></i></a>
-    <ul class="chips">
+    <ul class="chips" aria-label="Highlights">
       <li><i data-ic="pin" data-sz="14"></i> <span data-i18n="chip1"></span></li>
       <li><i data-ic="weather" data-sz="14"></i> <span data-i18n="chip2"></span></li>
       <li><i data-ic="waves" data-sz="14"></i> <span data-i18n="chip3"></span></li>
@@ -34,7 +80,7 @@
 <div id="settingsPanel" class="panel settings hidden">
   <h2><span data-i18n="settingsTitle"></span></h2>
   <p class="muted" data-i18n="settingsNote"></p>
-  <input id="apiKeyInput" type="password" data-i18n-ph="apiKeyPh" autocomplete="off">
+  <input id="apiKeyInput" type="password" aria-label="Gemini API key" data-i18n-ph="apiKeyPh" autocomplete="off">
   <div class="row">
     <button id="saveKeyBtn" data-i18n="saveKey"></button>
     <button id="clearKeyBtn" class="outline" data-i18n="clearKey"></button>
@@ -43,8 +89,8 @@
 </div>
 
 <main>
-  <section class="panel" id="stepProfile">
-    <h2><span class="num">1</span><span data-i18n="step1"></span><span class="h-ic"><i data-ic="farmer" data-sz="22"></i></span></h2>
+  <section class="panel" id="stepProfile" aria-labelledby="h-profile">
+    <h2 id="h-profile"><span class="num">1</span><span data-i18n="step1"></span><span class="h-ic"><i data-ic="farmer" data-sz="22"></i></span></h2>
     <div class="grid">
       <label><span data-i18n="district"></span>
         <select id="district"></select>
@@ -83,34 +129,46 @@
   <section class="panel" id="stepSoil">
     <h2><span class="num">2</span><span data-i18n="step2"></span><span class="h-ic"><i data-ic="flask" data-sz="22"></i></span></h2>
     <p class="muted" data-i18n="soilNote"></p>
-    <input type="file" id="soilFile" accept="image/*">
+    <input type="file" id="soilFile" accept="image/*" aria-label="Soil Health Card photo">
     <p id="soilStatus" class="muted"></p>
     <div class="grid soil-grid">
-      <label>pH <input id="ph" type="number" step="0.1" placeholder="6.5"></label>
+      <label>pH <input id="ph" aria-label="Soil pH" type="number" step="0.1" placeholder="6.5"></label>
       <label>N
-        <select id="n"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+        <select id="n" aria-label="Nitrogen level"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
       <label>P
-        <select id="p"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+        <select id="p" aria-label="Phosphorus level"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
       <label>K
-        <select id="k"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
+        <select id="k" aria-label="Potassium level"><option value="">--</option><option>low</option><option>medium</option><option>high</option></select>
       </label>
-      <label>OC % <input id="oc" type="number" step="0.01" placeholder="0.50"></label>
+      <label>OC % <input id="oc" aria-label="Organic carbon percent" type="number" step="0.01" placeholder="0.50"></label>
     </div>
   </section>
 
   <section class="panel" id="stepEnv">
     <h2><span class="num">3</span><span data-i18n="step3"></span><span class="h-ic"><i data-ic="weather" data-sz="22"></i></span></h2>
     <button id="analyzeBtn" class="big"><i data-ic="pin" data-sz="20"></i> <span data-i18n="analyze"></span></button>
-    <div id="envResult" class="hidden"></div>
+    <div id="envResult" class="hidden" aria-live="polite"></div>
   </section>
 
   <section class="panel" id="stepPlan">
     <h2><span class="num">4</span><span data-i18n="step4"></span><span class="h-ic"><i data-ic="sprout" data-sz="22"></i></span></h2>
     <button id="planBtn" class="big accent" disabled><i data-ic="check" data-sz="20"></i> <span data-i18n="genPlan"></span></button>
-    <span id="planStatus" class="muted"></span>
-    <div id="planResult" class="hidden"></div>
+    <span id="planStatus" class="muted" role="status"></span>
+    <div id="planResult" class="hidden" aria-live="polite"></div>
+  </section>
+
+  <section class="panel about" id="about" lang="en" aria-labelledby="h-about">
+    <h2 id="h-about">About Fasal Saathi</h2>
+    <p>Fasal Saathi ("crop companion") is a free web app that helps smallholder farmers in Bihar, India choose what to grow. About 28 of Bihar's 38 districts are flood-prone (BSDMA), so the advice has to depend on where the field is, not only on the season.</p>
+    <h3>How it works</h3>
+    <ol>
+      <li>Pick district, land type, irrigation and season. Optionally add Soil Health Card values or a photo.</li>
+      <li>The app combines the district's BSDMA flood class, elevation, distance to the nearest major river and live Open-Meteo rainfall into a Low, Medium or High flood-risk score.</li>
+      <li>A recommender, constrained to curated ICAR, IRRI and KVK advisory notes, returns three ranked crops, crops to avoid and a month-wise calendar in simple Hindi.</li>
+    </ol>
+    <p>It is a single-page recommender, not an autonomous agent. It is a static site of about 40 KB with no framework, so it loads on low-end phones and keeps the last plan for offline use. Source code: <a href="https://github.com/imutkarshh07/fasal-saathi">github.com/imutkarshh07/fasal-saathi</a>.</p>
   </section>
 </main>
 
@@ -118,12 +176,13 @@
   <p>PromptWars x Quad Patna (AgriTech Bihar). Data: Open-Meteo, BSDMA, ICAR/IRRI/KVK advisories. यह सिर्फ सलाह है - बड़े फैसले से पहले KVK से पूछें।</p>
 </footer>
 
-<script src="js/icons.js?v=6"></script>
-<script src="js/i18n.js?v=6"></script>
-<script src="js/data.js?v=6"></script>
-<script src="js/precomputed.js?v=6"></script>
-<script src="js/env.js?v=6"></script>
-<script src="js/gemini.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<noscript><p class="panel" lang="en">Fasal Saathi needs JavaScript to fetch live weather and build a crop plan. Please enable it, or read the About section above.</p></noscript>
+<script src="js/icons.js?v=7"></script>
+<script src="js/i18n.js?v=7"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/precomputed.js?v=7"></script>
+<script src="js/env.js?v=7"></script>
+<script src="js/gemini.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

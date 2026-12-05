@@ -14,6 +14,20 @@ PromptWars x Quad Patna hackathon - AgriTech Bihar track. Solo build.
 
 Advice text is in simple Hindi (Devanagari). The app is a static page (~40 KB, no frameworks), works on a basic phone, and caches the last plan locally for offline viewing.
 
+## Approach and architecture
+
+This is a recommender, not an autonomous agent. There are no loops, tools or self-directed actions: one user action triggers one data fetch and at most one model call.
+
+```
+browser (static page, no backend)
+  |- js/env.js     Open-Meteo (weather, elevation) + BSDMA class + river distance  -> flood score
+  |- js/gemini.js  Gemini call, constrained to curated notes in js/data.js          -> JSON plan
+  |- js/app.js     renders gauge, sparkline, crop cards, timeline calendar
+  '- js/i18n.js    Hindi-first strings with English toggle
+```
+
+Flood score (0-100) is a transparent weighted blend of four inputs: BSDMA district flood class, elevation, distance to the nearest major river and forecast rain (rain counts less outside the monsoon). Bands: Low, Medium, High. The model is only asked to choose and explain crops from the supplied notes and the computed environment, and must answer in a fixed JSON shape that the UI renders. Without an API key, the app serves precomputed plans for two demo profiles (clearly badged "Demo data").
+
 ## Run it
 
 No build step. Open `index.html` or serve the folder:
@@ -44,6 +58,13 @@ js/precomputed.js   demo-mode plans (regenerate: node tools/precompute.mjs)
 js/app.js           UI wiring and state
 tools/              test + demo-data generator (not shipped to the browser)
 ```
+
+## Limitations
+
+- Flood risk is a screening estimate from public data, not a forecast or official warning.
+- District-level only; rivers are simplified polylines. Block-level data is on the roadmap.
+- Without a Gemini key only the Darbhanga kharif and Buxar rabi demo plans are available; other profiles need a key.
+- Advisory text is generated from curated notes and should be checked with the local KVK before big decisions.
 
 ## Data sources
 
